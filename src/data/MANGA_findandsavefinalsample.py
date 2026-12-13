@@ -33,6 +33,6 @@ print(len(ids))
 print(len(pifus))
 
 insample = np.isin(mangaid, ids) & np.isin(plateifu, pifus)
-snmask = (redsn >= 400) & (bluesn >= 400)
+snmask = (redsn >= 20) & (bluesn >= 20)
 sample = data[insample & snmask & goodqual]
 print(len(sample))
