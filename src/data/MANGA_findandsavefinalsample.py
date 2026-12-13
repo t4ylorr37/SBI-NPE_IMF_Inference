@@ -44,20 +44,23 @@ global_params = hdu["GLOBAL_PARAMETERS"].data
 
 ff_pifu = np.char.strip(gal_info["PLATEIFU"].astype(str))
 sample_pifus = np.char.strip(sample["PLATEIFU"].astype(str))
-sample_ids   = np.char.strip(sample["MANGAID"].astype(str))
+sample_ids = np.char.strip(sample["MANGAID"].astype(str))
 
 # keep galaxies in both catalogs, in the sample's order
-lookup = {p: i for i, p in enumerate(ff_pifu)}
-keep = np.array([p in lookup for p in sample_pifus])
-idx  = np.array([lookup[p] for p in sample_pifus[keep]])
+lookup = {p: i for i, p in enumerate(ff_pifu)} # look for plate ifu in the entire dataset
+keep = np.array([p in lookup for p in sample_pifus]) # look for plate ifu in the entire data set in the plate ifus of the sample
+idx = np.array([lookup[p] for p in sample_pifus[keep]]) # finds the plate index of the sample galaxy in the firefly catalog
 
 sample_pifus = sample_pifus[keep]
-sample_ids   = sample_ids[keep]
-sample_mass  = gal_info["PHOTOMETRIC_MASS"][idx]
-sample_age   = global_params["LW_AGE_1Re"][idx]
+sample_ids = sample_ids[keep]
+sample_bluesn = sample['BLUESN2'][keep]
+sample_redsn = sample['REDSN2'][keep]
+sample_mass = gal_info["PHOTOMETRIC_MASS"][idx]
+sample_age = global_params["LW_AGE_1Re"][idx]
 sample_metal = global_params["LW_Z_1Re"][idx]
 
 print(len(sample), "in sample;", keep.sum(), " in FIREFLY")
 
-#out_folder = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/MaNGA_targetsample_final.txt"
-#np.savetxt(out_folder, np.column_stack([]), fmt="%s")
+out_folder = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/MaNGA_targetsample_final.txt"
+header = "plateifu mangaid bluesn redsn mass age metal"
+np.savetxt(out_folder, np.column_stack([sample_pifus, sample_ids, sample_bluesn, sample_redsn, sample_mass, sample_age, sample_metal]), fmt="%s", header=header)
