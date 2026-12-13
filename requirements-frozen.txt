@@ -85,7 +85,6 @@ dask==2026.8.0
 dataproc-spark-connect==1.1.0
 datasets==4.8.5
 db-dtypes==1.9.0
-dbus-python==1.3.2
 debugpy==1.8.15
 decorator==4.4.2
 defusedxml==0.7.1
@@ -105,7 +104,6 @@ easydict==1.13
 editdistance==0.8.1
 eerepr==0.1.4
 einops==0.8.2
-en_core_web_sm
 entrypoints==0.4.2
 esda==2.9.0
 et_xmlfile==2.0.0
@@ -135,7 +133,6 @@ fsspec==2025.12.0
 future==1.0.0
 gast==0.7.0
 gcsfs==2025.12.0
-GDAL==3.8.4
 gdown==5.2.2
 geemap==0.38.9
 geocoder==1.38.1
@@ -167,7 +164,6 @@ google-cloud-spanner==3.71.0
 google-cloud-storage==3.17.1
 google-cloud-storage-control==1.17.0
 google-cloud-translate==3.28.0
-google-colab
 google-crc32c==1.9.0
 google-genai==2.12.1
 google-pasta==0.2.0
@@ -290,9 +286,6 @@ langgraph-prebuilt==1.1.1
 langgraph-sdk==0.4.12
 langsmith==0.14.17
 lark==1.3.1
-launchpadlib==1.11.0
-lazr.restfulclient==0.14.6
-lazr.uri==1.0.6
 lazy-loader==0.6
 libclang==18.1.1
 libpysal==4.14.1
@@ -304,7 +297,6 @@ locket==1.0.0
 logical-unification==0.4.7
 lxml==6.1.3
 lz4==4.4.5
-Mako==1.3.2.dev0
 mapclassify==2.10.0
 Markdown==3.11.2
 markdown-it-py==4.2.0
@@ -424,7 +416,6 @@ py4j==0.10.9.9
 pyarrow==23.0.1
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
-pycairo==1.29.2
 pycocotools==2.0.11
 pycparser==3.12
 pycryptodomex==3.24.1
@@ -439,7 +430,6 @@ pyerfa==2.0.1.5
 pygame==2.6.1
 pygit2==1.20.1
 Pygments==2.21.0
-PyGObject==3.48.2
 pyiceberg==0.12.0
 PyJWT==2.15.1
 pymc==5.28.5
@@ -458,7 +448,6 @@ PySocks==1.7.1
 pyspark==4.0.5
 pytensor==2.38.3
 pytest==8.4.2
-python-apt==0.0.0
 python-box==7.4.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
@@ -626,7 +615,6 @@ uuid_utils==0.19.0
 uvicorn==0.54.0
 uvloop==0.23.0
 vega-datasets==0.9.0
-wadllib==1.3.6
 wandb==0.28.1
 wasabi==1.1.3
 watchdog==6.0.0
