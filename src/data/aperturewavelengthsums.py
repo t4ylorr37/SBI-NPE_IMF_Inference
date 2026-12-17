@@ -13,14 +13,29 @@ def integrated_spectrum(path):
             header = hdul["HEADER"].data
 
             gal_info = drpall["MANGA"].data
-
-            bluesn = flux["BLUESN2"]
-            redsn = flux["REDSN2"]
-
-            # galaxy redshift
             idx = np.where(gal_info['mangaid'] == header["MANGAID"])
-            redshift = gal_info['nsa_z'][idx][0]  
 
-            # defining 1 Re
-            x_center = np.int(flux_header['CRPIX1']) - 1
-            y_center = np.int(flux_header['CRPIX2']) - 1
+            redshift = gal_info["NSA_Z"][idx]
+            bluesn
+            redsn
+            half_light_rad = gal_info["NSA_ELPETRO_TH50_R"][idx] # Elliptical Petrosian 50% light radius in SDSS r-band, in arcsec
+            axis_ratio = gal_info["NSA_ELPETRO_BA"][idx] # Axis ratio used for elliptical apertures
+
+        # Defining 1 Re
+            x0 = np.int(flux_header['CRPIX1']) - 1
+            y0 = np.int(flux_header['CRPIX2']) - 1
+
+            Re = half_light_rad * np.sqrt(axis_ratio)
+            Re_pix = Re / 0.5
+
+            y, x = np.indices(flux.shape[:])
+            pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
+
+            Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
+
+        # Defining valid pixels
+        # Aperture wavelength sum
+        # Shift to restframe
+        # Constrain wavelength range
+        # Change units to L☉/Å
+        # Save data and FIREFLY params
