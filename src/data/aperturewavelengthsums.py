@@ -1,41 +1,46 @@
 from astropy.io import fits
 import numpy as np
 
+drpall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/drpall-v3_1_1.fits")
+dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
+firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-firefly-globalprop-v3_1_1-miles (1).fits")
+
 path = # all the logcubes
 def integrated_spectrum(path):
-    with fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/drpall-v3_1_1.fits") as drpall:
-        with fits.open(path) as hdul:
-            flux = hdul["FLUX"].data
-            ivar = hdul["IVAR"].data
-            wave = hdul["WAVE"].data
-            mask = hdul["MASK"].data
-            flux_header = hdul["FLUX"].header
-            header = hdul["HEADER"].data
+    with fits.open(path) as hdul:
+        # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
+        flux = np.transpose(hdul["FLUX"].data, axes=(2, 1, 0))
+        ivar = np.transpose(hdul["IVAR"].data, axes=(2, 1, 0))
+        mask = np.transpose(hdul["MASK"].data, axes=(2, 1, 0))
+        wave = hdul["WAVE"].data
+        header = hdul["HEADER"].data
+        flux_header = hdul["FLUX"].header
 
-            gal_info = drpall["MANGA"].data
-            idx = np.where(gal_info['mangaid'] == header["MANGAID"])
+        drp = drpall["MANGA"].data
+        dap = dapall[1].data
+        gal_basic_info = firefly["GALAXY_INFO"].data
+        gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
-            redshift = gal_info["NSA_Z"][idx]
-            bluesn
-            redsn
-            half_light_rad = gal_info["NSA_ELPETRO_TH50_R"][idx] # Elliptical Petrosian 50% light radius in SDSS r-band, in arcsec
-            axis_ratio = gal_info["NSA_ELPETRO_BA"][idx] # Axis ratio used for elliptical apertures
+        idx = np.where(header["MANGAID"] == gal_basic_info["MANGAID"] == drp["MANGAID"] == dap["MANGAID"])
 
-        # Defining 1 Re
-            x0 = np.int(flux_header['CRPIX1']) - 1
-            y0 = np.int(flux_header['CRPIX2']) - 1
+        redshift = dap["NSA_Z"][idx]
+        ffmass = gal_basic_info["PHOTOMETRIC_MASS"][idx]
+        ffage = gal_global_params["LW_AGE_1Re"][idx]
+        ffmetals = gal_global_params["LW_Z_1Re"][idx]
 
-            Re = half_light_rad * np.sqrt(axis_ratio)
-            Re_pix = Re / 0.5
+        Re = dap["NSA_ELPETRO_TH50_R"][idx] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
+        Re_pix = Re / 0.5
+        x0 = np.int(flux_header['CRPIX1']) - 1
+        y0 = np.int(flux_header['CRPIX2']) - 1
+        y, x = np.indices(flux.shape[:])
+        pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
+        Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-            y, x = np.indices(flux.shape[:])
-            pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
-
-            Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
-
-        # Defining valid pixels
-        # Aperture wavelength sum
-        # Shift to restframe
-        # Constrain wavelength range
-        # Change units to L☉/Å
-        # Save data and FIREFLY params
+        qual = header["DRP3QUAL"][idx]
+                    
+# Defining valid pixels
+# # Aperture wavelength sum
+# Shift to restframe
+# Constrain wavelength range
+# Change units to L☉/Å
+# Save data and FIREFLY params
