@@ -1,7 +1,7 @@
 from astropy.io import fits
 import numpy as np
 
-path = x # all the logcubes
+path = # all the logcubes
 def integrated_spectrum(path):
     with fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/drpall-v3_1_1.fits") as drpall:
         with fits.open(path) as hdul:
