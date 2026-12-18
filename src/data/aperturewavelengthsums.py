@@ -41,7 +41,7 @@ def integrated_spectrum(path):
 
         valid = ivar > 0
                     
-# # Aperture wavelength sum
+# Aperture wavelength sum
 # Shift to restframe
 # Constrain wavelength range
 # Change units to L☉/Å
