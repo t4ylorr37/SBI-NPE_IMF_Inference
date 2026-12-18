@@ -13,7 +13,7 @@ def integrated_spectrum(path):
         ivar = np.transpose(hdul["IVAR"].data, axes=(2, 1, 0))
         mask = np.transpose(hdul["MASK"].data, axes=(2, 1, 0))
         wave = hdul["WAVE"].data
-        header = hdul["HEADER"].data
+        header = hdul["PRIMARY"].header
         flux_header = hdul["FLUX"].header
 
         drp = drpall["MANGA"].data
@@ -21,24 +21,26 @@ def integrated_spectrum(path):
         gal_basic_info = firefly["GALAXY_INFO"].data
         gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
-        idx = np.where(header["MANGAID"] == gal_basic_info["MANGAID"] == drp["MANGAID"] == dap["MANGAID"])
+        idx_firefly = np.where(header["MANGAID"] == gal_basic_info["MANGAID"])
+        idx_firefly2 = np.where(header["MANGAID"] == gal_global_params["MANGAID"])
+        idx_drp = np.where(header["MANGAID"] == drp["MANGAID"])
+        idx_dap = np.where(header["MANGAID"] == dap["MANGAID"])
 
-        redshift = dap["NSA_Z"][idx]
-        ffmass = gal_basic_info["PHOTOMETRIC_MASS"][idx]
-        ffage = gal_global_params["LW_AGE_1Re"][idx]
-        ffmetals = gal_global_params["LW_Z_1Re"][idx]
+        redshift = dap["NSA_Z"][idx_dap]
+        ffmass = gal_basic_info["PHOTOMETRIC_MASS"][idx_firefly]
+        ffage = gal_global_params["LW_AGE_1Re"][idx_firefly2]
+        ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly2]
 
-        Re = dap["NSA_ELPETRO_TH50_R"][idx] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
+        Re = dap["NSA_ELPETRO_TH50_R"][idx_dap] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
         Re_pix = Re / 0.5
-        x0 = np.int(flux_header['CRPIX1']) - 1
-        y0 = np.int(flux_header['CRPIX2']) - 1
-        y, x = np.indices(flux.shape[:])
+        x0 = int(flux_header['CRPIX1']) - 1
+        y0 = int(flux_header['CRPIX2']) - 1
+        x, y = np.indices(flux.shape[1:])
         pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-        qual = header["DRP3QUAL"][idx]
+        valid = ivar > 0
                     
-# Defining valid pixels
 # # Aperture wavelength sum
 # Shift to restframe
 # Constrain wavelength range
