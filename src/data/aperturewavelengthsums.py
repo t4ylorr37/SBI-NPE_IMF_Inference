@@ -32,29 +32,36 @@ def integrated_spectrum(path):
         ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly2]
 
         # 1 effective radius constraint
-        Re = dap["NSA_ELPETRO_TH50_R"][idx_dap] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
+        Re = dap["NSA_ELPETRO_TH50_R"][idx_dap][0] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
         Re_pix = Re / 0.5
-        x0 = int(flux_header['CRPIX1']) - 1
-        y0 = int(flux_header['CRPIX2']) - 1
-        x, y = np.indices(flux.shape[1:])
+        x0 = float(flux_header['CRPIX1']) - 1
+        y0 = float(flux_header['CRPIX2']) - 1
+        x, y = np.indices(flux.shape[:2])
         pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-        # Constrain to valid pixels
+        # Constrain to only valid pixels
         valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
 
         # Flux sum
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
-
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
-        #### ivar_sum = np.where(var_sum > 0, 1.0 / var_sum, 0.0)
 
         # Shifting spectrum to restframe
         wave_rest = wave / (1.0 + redshift)
         flux_rest = flux_sum * (1.0 + redshift)
-        ivar_rest = ivar_sum / ((1.0 + redshift)**2)
 
-        # Constrain wavelength range
+        # Constrain wavelength range & configure flux spectrum
+        bins = 4460
+        wave_min, wave_max = 3600.0, 10050.0
+        wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
+
+        good_wave = (wave_rest >= wave_min) & (wave_rest <= wave_max)
+        wave_trim = wave_rest[good_wave]
+        flux_trim = flux_rest[good_wave]
+
+        flux_grid = np.interp(wave_grid, wave_trim, flux_trim, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
+
         # Change units to L☉/Å
         # Save data and FIREFLY params
