@@ -21,16 +21,17 @@ def integrated_spectrum(path):
         gal_basic_info = firefly["GALAXY_INFO"].data
         gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
-        idx_firefly = np.where(header["MANGAID"] == gal_basic_info["MANGAID"])
-        idx_firefly2 = np.where(header["MANGAID"] == gal_global_params["MANGAID"])
-        idx_drp = np.where(header["MANGAID"] == drp["MANGAID"])
-        idx_dap = np.where(header["MANGAID"] == dap["MANGAID"])
+        idx_firefly = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_basic_info["MANGAID"]))
+        idx_firefly2 = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_global_params["MANGAID"]))
+        idx_drp = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(drp["MANGAID"]))
+        idx_dap = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(dap["MANGAID"]))
 
-        redshift = dap["NSA_Z"][idx_dap]
+        redshift = dap["NSA_Z"][idx_dap][0]
         ffmass = gal_basic_info["PHOTOMETRIC_MASS"][idx_firefly]
         ffage = gal_global_params["LW_AGE_1Re"][idx_firefly2]
         ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly2]
 
+        # 1 effective radius constraint
         Re = dap["NSA_ELPETRO_TH50_R"][idx_dap] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
         Re_pix = Re / 0.5
         x0 = int(flux_header['CRPIX1']) - 1
@@ -39,14 +40,21 @@ def integrated_spectrum(path):
         pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-        badbits = [SPPIXMASK_BITS(16, 17, 18, 19, 20, )]
-        badmask_value = 0
-        for b in badbits:
-            badmask_value |= (1 << b)
-        valid_mask = (ivar > 0) & ()
-                    
-# Aperture wavelength sum
-# Shift to restframe
-# Constrain wavelength range
-# Change units to L☉/Å
-# Save data and FIREFLY params
+        # Constrain to valid pixels
+        valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
+
+        # Flux sum
+        valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
+
+        flux_clean = np.where(valid_3d_aperture, flux, 0.0)
+        flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
+        #### ivar_sum = np.where(var_sum > 0, 1.0 / var_sum, 0.0)
+
+        # Shifting spectrum to restframe
+        wave_rest = wave / (1.0 + redshift)
+        flux_rest = flux_sum * (1.0 + redshift)
+        ivar_rest = ivar_sum / ((1.0 + redshift)**2)
+
+        # Constrain wavelength range
+        # Change units to L☉/Å
+        # Save data and FIREFLY params
