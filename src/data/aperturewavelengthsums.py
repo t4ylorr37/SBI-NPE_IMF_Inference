@@ -39,7 +39,11 @@ def integrated_spectrum(path):
         pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-        valid = ivar > 0
+        badbits = [SPPIXMASK_BITS(16, 17, 18, 19, 20, )]
+        badmask_value = 0
+        for b in badbits:
+            badmask_value |= (1 << b)
+        valid_mask = (ivar > 0) & ()
                     
 # Aperture wavelength sum
 # Shift to restframe
