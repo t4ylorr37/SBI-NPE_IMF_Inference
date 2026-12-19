@@ -70,6 +70,8 @@ def integrated_spectrum(path):
 
         # A wavelength bin is flagged if its deviation from the baseline is > 3σ, or if the varience is invalid
         noise_flag = (resid > 3.0 * sigma) | ~np.isfinite(var_per)
+        grow = 2
+        noise_flag = noise_flag | (np.convolve(noise_flag.astype(float), np.ones(2*grow + 1), mode="same") > 0)
         no_noise = ~noise_flag
 
         valid_3d_aperture = no_noise & valid_mask & Re_mask[:, :, np.newaxis]
