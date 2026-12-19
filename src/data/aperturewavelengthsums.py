@@ -95,7 +95,7 @@ def integrated_spectrum(path):
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
 
 # Plotting one test spectrum
-#mangaid, pifu, wave_grid, lum, ffmass, ffmetals, ffage = integrated_spectrum(path)
+mangaid, pifu, wave_grid, lum, ffmass, ffmetals, ffage = integrated_spectrum(path)
 #fig, ax = plt.subplots(figsize=(10, 5))
 #ax.plot(wave_grid, lum, lw=0.8, color="k")
 #ax.set_xlabel("Rest-frame wavelength [Å]")
