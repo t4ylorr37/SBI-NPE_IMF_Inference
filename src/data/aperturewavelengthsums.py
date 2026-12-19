@@ -31,7 +31,6 @@ def integrated_spectrum(path):
         gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
         idx_firefly = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_basic_info["MANGAID"]))
-        idx_drp = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(drp["MANGAID"]))
         idx_dap = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(dap["MANGAID"]))
 
         redshift = dap["NSA_Z"][idx_dap][0]
@@ -51,7 +50,7 @@ def integrated_spectrum(path):
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
         # Constrain to only valid voxels
-        valid_mask = (ivar > 0) & (mask ==0) & np.isfinite(flux)
+        valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
 
         # Flux sum
@@ -78,12 +77,12 @@ def integrated_spectrum(path):
         print(f"flux grid shape: {flux_grid.shape}")
 
         # Change units to L☉/Å
-        dist_Lum_cm = cosmo.luminosity_distance(redshift).to(u.cm).value
+        dist_Lum_cm = dap["LDIST_Z"][idx_dap].to(u.cm).value # Testing DAP L dist
         flux_cgs = flux_grid * 1e-17 # erg/s/cm^2/A
         lum_erg = flux_cgs * 4.0 * np.pi * dist_Lum_cm**2 # erg/s/A
         lum_lsun = lum_erg / L_SUN_ERG_S # Lsun/A
 
-        #print(f"lum_lsun shape: {lum_lsun.shape}")
+        print(f"lum_lsun shape: {lum_lsun.shape}")
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
@@ -105,6 +104,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/skylinesremoved_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/again_test_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
