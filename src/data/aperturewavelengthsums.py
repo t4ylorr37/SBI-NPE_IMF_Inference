@@ -108,21 +108,21 @@ def integrated_spectrum(path):
 
 # Plotting one test spectrum
 mangaid, pifu, wave_grid, lum, ffmass, ffmetals, ffage = integrated_spectrum(path)
-fig, ax = plt.subplots(figsize=(10, 5))
-ax.plot(wave_grid, lum, lw=0.8, color="k")
-ax.set_xlabel("Rest-frame wavelength [Å]")
-ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
-ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
+#fig, ax = plt.subplots(figsize=(10, 5))
+#ax.plot(wave_grid, lum, lw=0.8, color="k")
+#ax.set_xlabel("Rest-frame wavelength [Å]")
+#ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
+#ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
 
-text = (f"FIREFLY estimates\n"
-        f"Mass (log(M☉)): {ffmass:.3g}\n"
-        f"LW age (log(Gyr)): {ffage:.3g}\n"
-        f"LW Z ([Z/H]): {ffmetals:.3g}")
-ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
-        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
+#text = (f"FIREFLY estimates\n"
+#        f"Mass (log(M☉)): {ffmass:.3g}\n"
+#        f"LW age (log(Gyr)): {ffage:.3g}\n"
+#        f"LW Z ([Z/H]): {ffmetals:.3g}")
+#ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
+        #fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
 
-plt.tight_layout()
+#plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/again_test_spectrum_manga-11983-3702.png"
-fig.savefig(save_path, dpi=300, bbox_inches="tight")
-plt.show()
+#save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/again_test_spectrum_manga-11983-3702.png"
+#fig.savefig(save_path, dpi=300, bbox_inches="tight")
+#plt.show()
