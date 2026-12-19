@@ -64,11 +64,10 @@ def integrated_spectrum(path):
         log_v = np.log10(var_per) # base 10 log of the mean variance
         baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
         resid = log_v - baseline # Every channels deviation from the smooth trend
-        # Robust standard dev of each channel which takes the median absolute deviation multiplied by standard dev for Gaussian noise
-        sigma = 1.4826 * np.nanmedian(np.abs(resid - np.nanmedian(resid)))
 
         # A wavelength bin is flagged if its deviation from the baseline is > 2σ, or if the varience is invalid
-        noise_flag = (resid > 2.0 * sigma) | ~np.isfinite(var_per)
+        thresh_dex = 0.9
+        noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
 
         print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
 
