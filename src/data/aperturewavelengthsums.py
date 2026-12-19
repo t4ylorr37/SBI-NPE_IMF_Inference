@@ -31,14 +31,13 @@ def integrated_spectrum(path):
         gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
         idx_firefly = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_basic_info["MANGAID"]))
-        idx_firefly2 = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_global_params["MANGAID"]))
         idx_drp = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(drp["MANGAID"]))
         idx_dap = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(dap["MANGAID"]))
 
         redshift = dap["NSA_Z"][idx_dap][0]
         ffmass = gal_basic_info["PHOTOMETRIC_MASS"][idx_firefly][0]
-        ffage = gal_global_params["LW_AGE_1Re"][idx_firefly2][0]
-        ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly2][0]
+        ffage = gal_global_params["LW_AGE_1Re"][idx_firefly][0]
+        ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly][0]
         mangaid = header["MANGAID"]
         pifu = header["PLATEIFU"]
 
