@@ -49,20 +49,17 @@ def integrated_spectrum(path):
         pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
-        # Constrain to only valid pixels
-        valid_mask = (ivar > 0) & ((mask & 10) == 0) & np.isfinite(flux)
-        test_valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
+        # Constrain to only valid voxels
+        sn = flux * np.sqrt(ivar)
+        valid_mask = (ivar > 0) & (sn >= 15) & (mask == 0) & np.isfinite(flux)
 
         # Flux sum
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
-        test_valid_3d_aperture = test_valid_mask & Re_mask[:, :, np.newaxis]
-
-        print(f"w/ 10 mask={valid_3d_aperture.sum()} w/o={test_valid_3d_aperture.sum()}")
 
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
-        #print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
+        print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
 
         # Shifting spectrum to restframe
         wave_rest = wave / (1.0 + redshift)
