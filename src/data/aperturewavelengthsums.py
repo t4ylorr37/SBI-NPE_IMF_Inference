@@ -51,7 +51,7 @@ def integrated_spectrum(path):
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
         # Constrain to only valid voxels
-        valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
+        valid_mask = (ivar > 0) & np.isfinite(flux)
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
 
         safe_ivar = np.where(valid_3d_aperture, ivar, 1.0) # Cube shaped array of ivar in the aperture and 1 outside of it
@@ -69,7 +69,7 @@ def integrated_spectrum(path):
         sigma = 1.4826 * np.nanmedian(np.abs(resid - np.nanmedian(resid)))
 
         # A wavelength bin is flagged if its deviation from the baseline is > 3σ, or if the varience is invalid
-        noise_flag = (resid > 3.0 * sigma) | ~np.isfinite(var_per)
+        noise_flag = (resid > 2.0 * sigma) | ~np.isfinite(var_per)
         grow = 2
         noise_flag = noise_flag | (np.convolve(noise_flag.astype(float), np.ones(2*grow + 1), mode="same") > 0)
         no_noise = ~noise_flag
@@ -77,7 +77,7 @@ def integrated_spectrum(path):
         valid_3d_aperture = no_noise & valid_mask & Re_mask[:, :, np.newaxis]
 
         # Flux sum
-        flux_clean = np.where(valid_3d_aperture, flux, 0.0)
+        flux_clean = np.where(valid_3d_aperture, flux, np.nan)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
         print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
