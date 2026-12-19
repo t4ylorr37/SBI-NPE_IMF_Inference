@@ -65,7 +65,7 @@ def integrated_spectrum(path):
         baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
         resid = log_v - baseline # Every channels deviation from the smooth trend
 
-        thresh_dex = 0.3
+        thresh_dex = 0.2
         noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
 
         print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
@@ -127,6 +127,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex5_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex6_test_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
