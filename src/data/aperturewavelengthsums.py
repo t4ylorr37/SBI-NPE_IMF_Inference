@@ -85,6 +85,13 @@ def integrated_spectrum(path):
 
         print(f"lum_lsun shape: {lum_lsun.shape}")
 
+
+        # IVAR TEST
+        sn = flux * np.sqrt(ivar)
+        sn_in = sn[valid_3d_aperture]
+        print(f"sn: min={sn_in.min()} max={sn_in.max()} median={np.median(sn_in)} mean={sn_in.mean()}")
+
+
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
 
