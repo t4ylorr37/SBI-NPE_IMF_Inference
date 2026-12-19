@@ -127,6 +127,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex4_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex5_test_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
