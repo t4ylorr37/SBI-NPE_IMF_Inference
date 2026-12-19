@@ -8,20 +8,11 @@ import matplotlib.pyplot as plt
 
 L_SUN_ERG_S = L_sun.cgs.value
 
-# Minimal stellar population generated to save a wavelength grid, normalization and other adjustments will be made in training data
-sp = fsps.StellarPopulation(zcontinuous=1, imf_type=2, smooth_velocity=True, zred=0.0)
-wave, spec = sp.get_spectrum(tage=2, peraa=True)
-
-wave_min, wave_max = 3600.0, 10050.0
-wv = (wave >= wave_min) & (wave <= wave_max)
-sim_wave_grid = wave[wv]
-print(f"wave grid bins: {len(sim_wave_grid)}")
-
 drpall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/drpall-v3_1_1.fits")
 dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
 firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-firefly-globalprop-v3_1_1-miles (1).fits")
 
-path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-11983-3702-LOGCUBE.fits.gz"
+path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
         # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
@@ -75,11 +66,15 @@ def integrated_spectrum(path):
         flux_rest = flux_sum * (1.0 + redshift)
 
         # Constrain wavelength range & configure flux spectrum
+        bins = 4460
+        wave_min, wave_max = 3600.0, 10050.0
+        wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
+
         good_wave = (wave_rest >= wave_min) & (wave_rest <= wave_max)
         wave_trimmed = wave_rest[good_wave]
         flux_trimmed = flux_rest[good_wave]
 
-        flux_grid = np.interp(sim_wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
+        flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
 
         print(f"flux grid shape: {flux_grid.shape}")
 
@@ -89,8 +84,10 @@ def integrated_spectrum(path):
         lum_erg = flux_cgs * 4.0 * np.pi * dist_Lum_cm**2 # erg/s/A
         lum_lsun = lum_erg / L_SUN_ERG_S # Lsun/A
 
+        print(f"lum_lsun shape: {lum_lsun.shape}")
+
         # Save data and FIREFLY params
-        return mangaid, pifu, sim_wave_grid, lum_lsun, ffmass, ffmetals, ffage
+        return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
 
 # Plotting one test spectrum
 mangaid, pifu, wave_grid, lum, ffmass, ffmetals, ffage = integrated_spectrum(path)
