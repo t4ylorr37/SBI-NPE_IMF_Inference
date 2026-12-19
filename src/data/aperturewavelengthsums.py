@@ -65,7 +65,7 @@ def integrated_spectrum(path):
         baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
         resid = log_v - baseline # Every channels deviation from the smooth trend
 
-        thresh_dex = 0.9
+        thresh_dex = 0.5
         noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
 
         print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
