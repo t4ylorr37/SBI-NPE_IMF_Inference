@@ -51,33 +51,11 @@ def integrated_spectrum(path):
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
         # Constrain to only valid voxels
-        valid_mask = (ivar > 0) & np.isfinite(flux)
+        valid_mask = (ivar > 0) & (mask ==0) & np.isfinite(flux)
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
 
-        safe_ivar = np.where(valid_3d_aperture, ivar, 1.0) # Cube shaped array of ivar in the aperture and 1 outside of it
-        var_sum = np.sum(np.where(valid_3d_aperture, 1.0 / safe_ivar, 0.0), axis=(0, 1)) # Summed variance over both spatial axes per wavelength bin, using only valid voxels
-        n_spax = valid_3d_aperture.sum(axis=(0, 1)) # Valid spaxels in each wavelength bin
-        print(f"number of spaxels in each wavelength bin: {n_spax.shape}")
-
-        # Channels summed variance divided by number of contributing spaxels, mean varience for the channel
-        var_per = np.where(n_spax > 0, var_sum / np.maximum(n_spax, 1), np.nan)
-
-        log_v = np.log10(var_per) # base 10 log of the mean variance
-        baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
-        resid = log_v - baseline # Every channels deviation from the smooth trend
-        # Robust standard dev of each channel which takes the median absolute deviation multiplied by standard dev for Gaussian noise
-        sigma = 1.4826 * np.nanmedian(np.abs(resid - np.nanmedian(resid)))
-
-        # A wavelength bin is flagged if its deviation from the baseline is > 3σ, or if the varience is invalid
-        noise_flag = (resid > 2.0 * sigma) | ~np.isfinite(var_per)
-        grow = 2
-        noise_flag = noise_flag | (np.convolve(noise_flag.astype(float), np.ones(2*grow + 1), mode="same") > 0)
-        no_noise = ~noise_flag
-
-        valid_3d_aperture = no_noise & valid_mask & Re_mask[:, :, np.newaxis]
-
         # Flux sum
-        flux_clean = np.where(valid_3d_aperture, flux, np.nan)
+        flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
         print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
