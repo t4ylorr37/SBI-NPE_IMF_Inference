@@ -23,8 +23,6 @@ def integrated_spectrum(path):
         header = hdul["PRIMARY"].header
         flux_header = hdul["FLUX"].header
 
-        print(f"flux shape (x, y, wave): {flux.shape} wave shape: {wave.shape}")
-
         drp = drpall["MANGA"].data
         dap = dapall[1].data
         gal_basic_info = firefly["GALAXY_INFO"].data
@@ -56,7 +54,6 @@ def integrated_spectrum(path):
         safe_ivar = np.where(valid_3d_aperture, ivar, 1.0) # Cube shaped array of ivar in the aperture and 1 outside of it
         var_sum = np.sum(np.where(valid_3d_aperture, 1.0 / safe_ivar, 0.0), axis=(0, 1)) # Summed variance over both spatial axes per wavelength bin, using only valid voxels
         n_spax = valid_3d_aperture.sum(axis=(0, 1)) # Valid spaxels in each wavelength bin
-        print(f"number of spaxels in each wavelength bin: {n_spax.shape}")
 
         # Channels summed variance divided by number of contributing spaxels, mean varience for the channel
         var_per = np.where(n_spax > 0, var_sum / np.maximum(n_spax, 1), np.nan)
@@ -65,7 +62,7 @@ def integrated_spectrum(path):
         baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
         resid = log_v - baseline # Every channels deviation from the smooth trend
 
-        thresh_dex = 0.04
+        thresh_dex = 0.3
         noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
 
         print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
@@ -75,9 +72,9 @@ def integrated_spectrum(path):
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
         # Smooth over sky lines/noise
-        x = np.arange(flux_sum.size)
+        e = np.arange(flux_sum.size)
         good = ~noise_flag
-        flux_interp = np.interp(x, x[good], flux_sum[good])
+        flux_interp = np.interp(e, e[good], flux_sum[good])
         flux_base = median_filter(flux_interp, size=51, mode="nearest")
         # Replace flagged channels by the baseline value
         flux_sum = np.where(noise_flag, flux_base, flux_sum)
@@ -97,15 +94,11 @@ def integrated_spectrum(path):
 
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
 
-        print(f"flux grid shape: {flux_grid.shape}")
-
         # Change units to L☉/Å
         dist_Lum_cm = cosmo.luminosity_distance(redshift).to(u.cm).value
         flux_cgs = flux_grid * 1e-17 # erg/s/cm^2/A
         lum_erg = flux_cgs * 4.0 * np.pi * dist_Lum_cm**2 # erg/s/A
         lum_lsun = lum_erg / L_SUN_ERG_S # Lsun/A
-
-        print(f"lum_lsun shape: {lum_lsun.shape}")
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
@@ -127,6 +120,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex8_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/9_test_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
