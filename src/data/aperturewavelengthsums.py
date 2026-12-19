@@ -77,7 +77,7 @@ def integrated_spectrum(path):
         print(f"flux grid shape: {flux_grid.shape}")
 
         # Change units to L☉/Å
-        dist_Lum_cm = dap["LDIST_Z"][idx_dap].to(u.cm).value # Testing DAP L dist
+        dist_Lum_cm = dap["LDIST_Z"][idx_dap][0].to(u.cm).value # Testing DAP L dist
         flux_cgs = flux_grid * 1e-17 # erg/s/cm^2/A
         lum_erg = flux_cgs * 4.0 * np.pi * dist_Lum_cm**2 # erg/s/A
         lum_lsun = lum_erg / L_SUN_ERG_S # Lsun/A
