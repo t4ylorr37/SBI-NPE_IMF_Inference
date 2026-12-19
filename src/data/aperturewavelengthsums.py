@@ -51,7 +51,7 @@ def integrated_spectrum(path):
 
         # Constrain to only valid voxels
         sn = flux * np.sqrt(ivar)
-        valid_mask = (ivar > 0) & (sn >= 15) & (mask == 0) & np.isfinite(flux)
+        valid_mask = (ivar > 0) & (sn >= 12) & (mask == 0) & np.isfinite(flux)
 
         # Flux sum
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
