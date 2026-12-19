@@ -65,7 +65,7 @@ def integrated_spectrum(path):
         baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
         resid = log_v - baseline # Every channels deviation from the smooth trend
 
-        thresh_dex = 0.5
+        thresh_dex = 0.9
         noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
 
         print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
@@ -74,7 +74,13 @@ def integrated_spectrum(path):
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
-        print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
+        # Smooth over sky lines/noise
+        x = np.arange(flux_sum.size)
+        good = ~noise_flag
+        flux_interp = np.interp(x, x[good], flux_sum[good])
+        flux_base = median_filter(flux_interp, size=51, mode="nearest")
+        # Replace flagged channels by the baseline value
+        flux_sum = np.where(noise_flag, flux_base, flux_sum)
 
         # Shifting spectrum to restframe
         wave_rest = wave / (1.0 + redshift)
@@ -121,6 +127,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex2_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dex3_test_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
