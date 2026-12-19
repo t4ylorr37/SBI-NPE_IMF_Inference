@@ -3,7 +3,6 @@ import numpy as np
 from astropy.cosmology import WMAP9 as cosmo # WMAP 9 Year is a built-in object describing a cosmology with the parameters from the nine-year WMAP results
 import astropy.units as u
 from astropy.constants import L_sun
-import fsps
 import matplotlib.pyplot as plt
 
 L_SUN_ERG_S = L_sun.cgs.value
