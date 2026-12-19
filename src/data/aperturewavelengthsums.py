@@ -1,5 +1,11 @@
 from astropy.io import fits
 import numpy as np
+from astropy.cosmology import FlatLambdaCDM
+import astropy.units as u
+from astropy.constants import L_sun
+
+cosmo = FlatLambdaCDM(H0=70, Om0=0.3)
+L_SUN_ERG_S = L_sun.cgs.value 
 
 drpall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/drpall-v3_1_1.fits")
 dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
@@ -58,10 +64,11 @@ def integrated_spectrum(path):
         wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
         good_wave = (wave_rest >= wave_min) & (wave_rest <= wave_max)
-        wave_trim = wave_rest[good_wave]
-        flux_trim = flux_rest[good_wave]
+        wave_trimmed = wave_rest[good_wave]
+        flux_trimmed = flux_rest[good_wave]
 
-        flux_grid = np.interp(wave_grid, wave_trim, flux_trim, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
+        flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
 
         # Change units to L☉/Å
+
         # Save data and FIREFLY params
