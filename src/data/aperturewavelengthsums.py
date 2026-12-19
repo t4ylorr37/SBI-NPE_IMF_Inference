@@ -70,7 +70,7 @@ def integrated_spectrum(path):
         # A wavelength bin is flagged if its deviation from the baseline is > 2σ, or if the varience is invalid
         noise_flag = (resid > 2.0 * sigma) | ~np.isfinite(var_per)
 
-        print(f"flagged channels = {valid_3d_aperture[noise_flag].sum()}")
+        print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
 
         # Flux sum
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
