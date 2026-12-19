@@ -50,14 +50,19 @@ def integrated_spectrum(path):
         Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
 
         # Constrain to only valid pixels
-        valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
+        valid_mask = (ivar > 0) & ((mask & 10) == 0) & np.isfinite(flux)
+        test_valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
 
         # Flux sum
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
+        test_valid_3d_aperture = test_valid_mask & Re_mask[:, :, np.newaxis]
+
+        print(f"w/ 10 mask={valid_3d_aperture.sum()} w/o={test_valid_3d_aperture.sum()}")
+
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
-        print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
+        #print(f"valid pixles in aperture: {valid_3d_aperture.sum()} aperature sum array dimensions: {valid_3d_aperture.shape} flux sum shape: {flux_sum.shape}")
 
         # Shifting spectrum to restframe
         wave_rest = wave / (1.0 + redshift)
@@ -74,7 +79,7 @@ def integrated_spectrum(path):
 
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
 
-        print(f"flux grid shape: {flux_grid.shape}")
+        #print(f"flux grid shape: {flux_grid.shape}")
 
         # Change units to L☉/Å
         dist_Lum_cm = cosmo.luminosity_distance(redshift).to(u.cm).value
@@ -82,14 +87,7 @@ def integrated_spectrum(path):
         lum_erg = flux_cgs * 4.0 * np.pi * dist_Lum_cm**2 # erg/s/A
         lum_lsun = lum_erg / L_SUN_ERG_S # Lsun/A
 
-        print(f"lum_lsun shape: {lum_lsun.shape}")
-
-
-        # IVAR TEST
-        sn = flux * np.sqrt(ivar)
-        sn_in = sn[valid_3d_aperture]
-        print(f"sn: min={sn_in.min()} max={sn_in.max()} median={np.median(sn_in)} mean={sn_in.mean()}")
-
+        #print(f"lum_lsun shape: {lum_lsun.shape}")
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage
