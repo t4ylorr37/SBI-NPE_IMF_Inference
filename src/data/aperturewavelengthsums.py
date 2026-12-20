@@ -117,20 +117,35 @@ def integrated_spectrum(path):
         # Change units to L☉/Å
         dist_Lum_cm = cosmo.luminosity_distance(redshift).to(u.cm).value
         conversion_factor = (4 * np.pi * dist_Lum_cm**2 * 1e-17 / L_SUN_ERG_S)
-        lum_lsun = flux_grid * conversion_factor
+        lum_lsun = flux_grid * conversion_factor # Galaxy's measured luminosity density at each wavelength
         sigma_luminosity = sigma_grid * conversion_factor
         snr = np.divide(lum_lsun, sigma_luminosity, out=np.full_like(lum_lsun, np.nan), where=sigma_luminosity > 0) # Integrated s/n
         uncertainty_mask = (np.isfinite(lum_lsun) & np.isfinite(snr) & np.isfinite(sigma_luminosity) & (sigma_luminosity > 0))
 
-        print("Observed wavelength range:", wave.min(), wave.max())
-        print("Rest-frame wavelength range:", wave_rest.min(), wave_rest.max())
-        print("Redshift:", redshift)
-        print("Median S/N:", np.nanmedian(snr))
-        print("Maximum S/N:", np.nanmax(snr))
-        print("Minimum S/N:", np.nanmin(snr))
+        print(mangaid, pifu)
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask
 
 mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask = integrated_spectrum(path)
-print(mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr)
+# sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
+# snr = how strong the measured signal is relative to the uncertainty.
+# uncertainty_mask identifies which wavelength points have valid, usable uncertainty measurements. Boolean
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
+ax.set_xlabel("Rest-frame wavelength [Å]")
+ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
+ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
+
+text = (f"FIREFLY estimates\n"
+        f"Mass (log(M☉)): {ffmass:.3g}\n"
+        f"LW age (log(Gyr)): {ffage:.3g}\n"
+        f"LW Z ([Z/H]): {ffmetals:.3g}")
+ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
+        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
+
+plt.tight_layout()
+
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11942-12705.png"
+fig.savefig(save_path, dpi=300, bbox_inches="tight")
+plt.show()
