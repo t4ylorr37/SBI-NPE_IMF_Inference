@@ -111,7 +111,7 @@ def integrated_spectrum(path):
         axa.set_ylabel("Signal-to-noise ratio")
         axa.set_title("Integrated Spectrum S/N with Spatial Covariance")
         plt.tight_layout()
-        save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/9_test_spectrum_manga-11983-3702.png" # CHANGE
+        save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_snr_spectrum_manga-11983-3702.png" # CHANGE
         figa.savefig(save_path, dpi=300, bbox_inches="tight")
         plt.show()
 
@@ -168,6 +168,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/9_test_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11983-3702.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
