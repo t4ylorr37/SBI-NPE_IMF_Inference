@@ -6,3 +6,5 @@ matplotlib
 corner==2.3.0
 fsps==0.5.0
 pandas
+mangadap
+dust_extinction
