@@ -15,7 +15,7 @@ L_SUN_ERG_S = L_sun.cgs.value
 dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
 firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-firefly-globalprop-v3_1_1-miles (1).fits")
 
-path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11942-12705-LOGCUBE.fits.gz"
+path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
         # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
@@ -146,6 +146,16 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11942-12705.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_integrated_spectrum_manga-11942-12705.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
+plt.show()
+
+figa, axa = plt.subplots(figsize=(12, 4))
+axa.plot(wave_grid, snr, lw=0.7)
+axa.set_xlabel("Observed wavelength [Å]")
+axa.set_ylabel("S/N")
+axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
+plt.tight_layout()
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_snr_spectrum_manga-11942-12705.png"
+figa.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
