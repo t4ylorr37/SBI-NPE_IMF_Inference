@@ -67,7 +67,7 @@ def integrated_spectrum(path):
         Re_mask = r_ell <= Re_pix # Spaxels within 1 Re
 
         # Constrain to only valid voxels
-        bad_bits = ((1 << 0) | (1 << 3) | (1 << 10))
+        bad_bits = ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 10))
         valid_mask = ((ivar > 0) & ((mask & bad_bits) == 0) & np.isfinite(flux))
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
 
@@ -88,17 +88,18 @@ def integrated_spectrum(path):
             var_sum_corr[k] = q @ rho_ap @ q # Covarience corrected variance of the spectrum
         sigma_sum_corr = np.sqrt(var_sum_corr) # Uncertainty sum of the spectra
 
-        # Shifting spectrum to restframe
-        wave_rest = wave / (1.0 + redshift)
-        flux_rest = flux_sum * (1.0 + redshift)
-
         # Correct for galactic extinction
         extinction_model = O94(Rv=3.1)
         extinction_curve = extinction_model((1 / (wave * u.AA)).to(1 / u.micron))
         A_lambda = ebv * 3.1 * extinction_curve
         extinction_correction = 10**(0.4 * A_lambda)
-        flux_corrected = flux_rest * extinction_correction
+        flux_corrected = flux_sum * extinction_correction
         sigma_sum_corr_corrected = (sigma_sum_corr * extinction_correction)
+
+        # Shifting spectrum to restframe
+        wave_rest = wave / (1.0 + redshift)
+        flux_rest = flux_corrected * (1.0 + redshift)
+        sigma_rest = sigma_sum_corr_corrected * (1.0 + redshift)
 
         # Constrain wavelength range & configure flux spectrum
         bins = 4460
@@ -107,8 +108,8 @@ def integrated_spectrum(path):
 
         good_wave = (wave_rest >= wave_min) & (wave_rest <= wave_max)
         wave_trimmed = wave_rest[good_wave]
-        flux_trimmed = (flux_corrected[good_wave] * (1 + redshift))
-        sigma_trimmed = (sigma_sum_corr_corrected[good_wave] * (1 + redshift))
+        flux_trimmed = flux_rest[good_wave]
+        sigma_trimmed = sigma_rest[good_wave]
 
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
         sigma_grid = np.interp(wave_grid, wave_trimmed, sigma_trimmed, left=np.nan, right=np.nan) # Variance grid
@@ -119,10 +120,17 @@ def integrated_spectrum(path):
         lum_lsun = flux_grid * conversion_factor
         sigma_luminosity = sigma_grid * conversion_factor
         snr = np.divide(lum_lsun, sigma_luminosity, out=np.full_like(lum_lsun, np.nan), where=sigma_luminosity > 0) # Integrated s/n
-        #uncertainty_mask = (np.isfinite(snr) & np.isfinite(sigma_luminosity) & (sigma_luminosity > 0))
+        uncertainty_mask = (np.isfinite(lum_lsun) & np.isfinite(snr) & np.isfinite(sigma_luminosity) & (sigma_luminosity > 0))
+
+        print("Observed wavelength range:", wave.min(), wave.max())
+        print("Rest-frame wavelength range:", wave_rest.min(), wave_rest.max())
+        print("Redshift:", redshift)
+        print("Median S/N:", np.nanmedian(snr))
+        print("Maximum S/N:", np.nanmax(snr))
+        print("Minimum S/N:", np.nanmin(snr))
 
         # Save data and FIREFLY params
-        return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr
+        return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask
 
-mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr = integrated_spectrum(path)
+mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask = integrated_spectrum(path)
 print(mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr)
