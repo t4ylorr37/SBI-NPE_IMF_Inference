@@ -21,6 +21,7 @@ firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data
 
 cube_fold = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files"
 cube_paths = sorted(glob.glob(os.path.join(cube_fold, "*-LOGCUBE.fits.gz")))
+out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/integrated_spec_files/integrated_spectra.h5"
 path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
 
 def integrated_spectrum(path):
@@ -49,19 +50,7 @@ def integrated_spectrum(path):
         ra = flux_header["OBJRA"]
         dec = flux_header["OBJDEC"]
 
-        # Getting spatial correlation matrices for uncertainty quantification
-        corr_waves = []
-        corr_matrices = []
-        corr_extensions = ["GCORREL", "RCORREL", "ICORREL", "ZCORREL"] # Sparse correlation matrices in the g, r, i, and z bands
-        for c in corr_extensions:
-            correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext=c, impose_triu=True, correlation=True)
-            corr_waves.append(hdul[c].header["BBWAVE"])
-            rho = correlation.full()
-            rho_ap = rho[aperture_indices, :][:, aperture_indices]
-            corr_matrices.append(rho_ap)
-        order = np.argsort(corr_waves)
-        corr_waves = np.array(corr_waves)[order]
-        corr_matrices = [corr_matrices[i] for i in order]
+        
 
         # 1 effective radius constraint
         Re = dap["NSA_ELPETRO_TH50_R"][idx_dap][0] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
@@ -88,10 +77,25 @@ def integrated_spectrum(path):
         bad_bits = ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 10))
         valid_mask = ((ivar > 0) & ((mask & bad_bits) == 0) & np.isfinite(flux))
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
+        aperture_indices = flux[valid_3d_aperture] # right?
 
         # Flux sum
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
+
+        # Getting spatial correlation matrices for uncertainty quantification
+        corr_waves = []
+        corr_matrices = []
+        corr_extensions = ["GCORREL", "RCORREL", "ICORREL", "ZCORREL"] # Sparse correlation matrices in the g, r, i, and z bands
+        for c in corr_extensions:
+            correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext=c, impose_triu=True, correlation=True)
+            corr_waves.append(hdul[c].header["BBWAVE"])
+            rho = correlation.full()
+            rho_ap = rho[aperture_indices, :][:, aperture_indices]
+            corr_matrices.append(rho_ap)
+        order = np.argsort(corr_waves)
+        corr_waves = np.array(corr_waves)[order]
+        corr_matrices = [corr_matrices[i] for i in order]
 
         # Integrated wavelength variance accounting for correlation
         right = np.clip(np.searchsorted(corr_waves, wave), 1, 3) # Find the two correlation matrices surrounding each wavelength
@@ -148,11 +152,22 @@ def integrated_spectrum(path):
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask
-
-mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask = integrated_spectrum(path)
+    
 # sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
 # snr = how strong the measured signal is relative to the uncertainty.
 # uncertainty_mask identifies which wavelength points have valid, usable uncertainty measurements. Boolean
+
+def initialize_hdf5(f, wave_grid):
+    n_bins = len(wave_grid)
+    f.create_dataset("wave_grid", data=wave_grid) # Shared wavelength grid
+    spectral_datasets = ["spectra", "uncertainties", "snr", "uncertainty_masks"] # Spectral datasets
+    for name in spectral_datasets:
+        dtype = np.bool_ if name == "uncertainty_masks" else np.float32
+        f.create_dataset(name, shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=dtype, compression="lzf")
+    string_dtype = h5py.string_dtype(encoding="utf-8") # Metadata datasets
+    metadata = {"mangaid": string_dtype, "plateifu": string_dtype, "source_file": string_dtype, "firefly_mass": np.float64, "firefly_metallicity": np.float64, "firefly_age": np.float64}
+    for name, dtype in metadata.items():
+        f.create_dataset(name, shape=(0,), maxshape=(None,), dtype=dtype)
 
 #fig, ax = plt.subplots(figsize=(10, 5))
 #ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
