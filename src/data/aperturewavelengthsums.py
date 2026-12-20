@@ -171,3 +171,4 @@ plt.tight_layout()
 save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11942-12705.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
+#
