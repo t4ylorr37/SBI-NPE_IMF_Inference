@@ -3,6 +3,8 @@ import numpy as np
 from astropy.cosmology import WMAP9 as cosmo # WMAP 9 Year is a built-in object describing a cosmology with the parameters from the nine-year WMAP results
 import astropy.units as u
 from astropy.constants import L_sun
+from astropy.wcs import WCS
+from astropy.coordinates import SkyCoord
 import matplotlib.pyplot as plt
 from scipy.ndimage import median_filter
 
@@ -37,47 +39,46 @@ def integrated_spectrum(path):
         ffmetals = gal_global_params["LW_Z_1Re"][idx_firefly][0]
         mangaid = header["MANGAID"]
         pifu = header["PLATEIFU"]
+        ra = flux_header["OBJRA"]
+        dec = flux_header["OBJDEC"]
 
         # 1 effective radius constraint
         Re = dap["NSA_ELPETRO_TH50_R"][idx_dap][0] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
+        ba = dap["NSA_ELPETRO_BA"][idx_dap][0] # NSA isophotal axial ratio from elliptical Petrosian analysis
+        phi = dap["NSA_ELPETRO_PHI"][idx_dap][0] # NSA isophotal position angle from elliptical Petrosian analysis
+
         Re_pix = Re / 0.5
-        x0 = float(flux_header['CRPIX1']) - 1
-        y0 = float(flux_header['CRPIX2']) - 1
+        wcs = WCS(flux_header).celestial
+
+        galaxy_center = SkyCoord(ra = ra*u.deg, dec = dec*u.deg)
+        x0, y0 = wcs.world_to_pixel(galaxy_center)
         x, y = np.indices(flux.shape[:2])
-        pix_dist = np.sqrt((x0 - x)**2 + (y0 - y)**2)
-        Re_mask = pix_dist <= Re_pix # Pixels within 1 effective radius
+
+        dx = x - x0 # Coordinates relative to galaxy center
+        dy = y - y0
+
+        theta = np.deg2rad(phi) # Rotate coordinates by position angle
+        x_rot = dx * np.cos(theta) + dy * np.sin(theta)
+        y_rot = -dx * np.sin(theta) + dy * np.cos(theta)
+        r_ell = np.sqrt(x_rot**2 + (y_rot / ba)**2 )# Elliptical effective radius
+        Re_mask = r_ell <= Re_pix # Spaxels within 1 Re
 
         # Constrain to only valid voxels
-        valid_mask = (ivar > 0) & (mask == 0) & np.isfinite(flux)
+        bad_bits = ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 10))
+        valid_mask = ((ivar > 0) & ((mask & bad_bits) == 0) & np.isfinite(flux))
+
+        print("Total aperture spaxels:", Re_mask.sum())
+        print("Valid spaxels:", valid_mask[:, :, 0][Re_mask].sum())
+
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
-
-        safe_ivar = np.where(valid_3d_aperture, ivar, 1.0) # Cube shaped array of ivar in the aperture and 1 outside of it
-        var_sum = np.sum(np.where(valid_3d_aperture, 1.0 / safe_ivar, 0.0), axis=(0, 1)) # Summed variance over both spatial axes per wavelength bin, using only valid voxels
-        n_spax = valid_3d_aperture.sum(axis=(0, 1)) # Valid spaxels in each wavelength bin
-
-        # Channels summed variance divided by number of contributing spaxels, mean varience for the channel
-        var_per = np.where(n_spax > 0, var_sum / np.maximum(n_spax, 1), np.nan)
-
-        log_v = np.log10(var_per) # base 10 log of the mean variance
-        baseline = median_filter(np.nan_to_num(log_v, nan=np.nanmedian(log_v)), size=101, mode="nearest") # Smooth curve that ignores spikes
-        resid = log_v - baseline # Every channels deviation from the smooth trend
-
-        thresh_dex = 0.3
-        noise_flag = (resid > thresh_dex) | ~np.isfinite(var_per)
-
-        print(f"flagged channels = {noise_flag.sum()} of {noise_flag.size}")
 
         # Flux sum
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
-        # Smooth over sky lines/noise
-        e = np.arange(flux_sum.size)
-        good = ~noise_flag
-        flux_interp = np.interp(e, e[good], flux_sum[good])
-        flux_base = median_filter(flux_interp, size=51, mode="nearest")
-        # Replace flagged channels by the baseline value
-        flux_sum = np.where(noise_flag, flux_base, flux_sum)
+        var_sum = np.sum(np.where(valid_3d_aperture, 1.0 / np.where(ivar > 0, ivar, 1.0), 0.0), axis=(0, 1)) # variance per channel of the summed spectra
+        sn_wave = flux_sum / var_sum
+        quality_mask = np.isfinite(flux_sum) & (var_sum > 0)
 
         # Shifting spectrum to restframe
         wave_rest = wave / (1.0 + redshift)
