@@ -16,7 +16,7 @@ drpall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/
 dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
 firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-firefly-globalprop-v3_1_1-miles (1).fits")
 
-path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
+path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11942-12705-LOGCUBE.fits.gz"
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
         # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
@@ -111,7 +111,7 @@ def integrated_spectrum(path):
         axa.set_ylabel("Signal-to-noise ratio")
         axa.set_title("Integrated Spectrum S/N with Spatial Covariance")
         plt.tight_layout()
-        save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_snr_spectrum_manga-11983-3702.png" # CHANGE
+        save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_snr_spectrum_manga-11942-12705.png"
         figa.savefig(save_path, dpi=300, bbox_inches="tight")
         plt.show()
 
@@ -168,6 +168,6 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11983-3702.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/test_integrated_spectrum_manga-11942-12705.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
