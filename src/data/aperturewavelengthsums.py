@@ -1,5 +1,9 @@
 from astropy.io import fits
 import numpy as np
+import h5py
+import os
+import glob
+from tqdm.auto import tqdm
 from astropy.cosmology import WMAP9 as cosmo # WMAP 9 Year is a built-in object describing a cosmology with the parameters from the nine-year WMAP results
 import astropy.units as u
 from astropy.constants import L_sun
@@ -15,7 +19,10 @@ L_SUN_ERG_S = L_sun.cgs.value
 dapall = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/dapall-v3_1_1-3.1.0.fits")
 firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/manga-firefly-globalprop-v3_1_1-miles (1).fits")
 
+cube_fold = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files"
+cube_paths = sorted(glob.glob(os.path.join(cube_fold, "*-LOGCUBE.fits.gz")))
 path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
+
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
         # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
@@ -41,9 +48,20 @@ def integrated_spectrum(path):
         pifu = header["PLATEIFU"]
         ra = flux_header["OBJRA"]
         dec = flux_header["OBJDEC"]
-        correl = hdul["GCORREL"].data # g-band sparse correlation matrix
-        correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext="GCORREL", impose_triu=True, correlation=True)
-        rho = correlation.toarray() # Converts the sparse correlation matrix into a numpy array
+
+        # Getting spatial correlation matrices for uncertainty quantification
+        corr_waves = []
+        corr_matrices = []
+        corr_extensions = ["GCORREL", "RCORREL", "ICORREL", "ZCORREL"] # Sparse correlation matrices in the g, r, i, and z bands
+        for c in corr_extensions:
+            correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext=c, impose_triu=True, correlation=True)
+            corr_waves.append(hdul[c].header["BBWAVE"])
+            rho = correlation.full()
+            rho_ap = rho[aperture_indices, :][:, aperture_indices]
+            corr_matrices.append(rho_ap)
+        order = np.argsort(corr_waves)
+        corr_waves = np.array(corr_waves)[order]
+        corr_matrices = [corr_matrices[i] for i in order]
 
         # 1 effective radius constraint
         Re = dap["NSA_ELPETRO_TH50_R"][idx_dap][0] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
@@ -76,17 +94,21 @@ def integrated_spectrum(path):
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
         # Integrated wavelength variance accounting for correlation
-        aperture_indices = np.flatnonzero(Re_mask.ravel()) # Flattened indices of every spaxel in the aperture
-        rho_ap = rho[np.ix_(aperture_indices, aperture_indices)] # Correlation between spaxels in the aperture
-        var_sum_corr = np.zeros(wave.size)
-        for k in range(wave.size):
-            valid_k = valid_3d_aperture[:, :, k].ravel()[aperture_indices]
-            ivar_k = ivar[:, :, k].ravel()[aperture_indices]
-            var_k = np.zeros(len(aperture_indices))
-            var_k[valid_k] = 1.0 / ivar_k[valid_k]
-            q = np.sqrt(var_k)
-            var_sum_corr[k] = q @ rho_ap @ q # Covarience corrected variance of the spectrum
-        sigma_sum_corr = np.sqrt(var_sum_corr) # Uncertainty sum of the spectra
+        right = np.clip(np.searchsorted(corr_waves, wave), 1, 3) # Find the two correlation matrices surrounding each wavelength
+        left = right - 1
+        t = (wave - corr_waves[left]) / (corr_waves[right] - corr_waves[left]) # Linear interpolation weights
+        t = np.clip(t, 0, 1)
+        sigma_sum_corr = np.zeros(len(wave))
+        for k in range(len(wave)): # Interpolate the spatial correlation matrix
+            rho_k = (
+                (1 - t[k]) * corr_matrices[left[k]]
+                + t[k] * corr_matrices[right[k]])
+            ivar_ap = ivar[Re_mask]
+            q_by_wavelength = np.zeros_like(ivar_ap, dtype=float)
+            q_by_wavelength[valid_3d_aperture] = np.sqrt(1.0 / ivar_ap[valid_3d_aperture])
+            q = q_by_wavelength[:, k]
+            variance_sum = q @ (rho_k @ q)
+            sigma_sum_corr[k] = np.sqrt(max(variance_sum, 0))
 
         # Correct for galactic extinction
         extinction_model = O94(Rv=3.1)
@@ -131,31 +153,32 @@ mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, s
 # sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
 # snr = how strong the measured signal is relative to the uncertainty.
 # uncertainty_mask identifies which wavelength points have valid, usable uncertainty measurements. Boolean
-fig, ax = plt.subplots(figsize=(10, 5))
-ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
-ax.set_xlabel("Rest-frame wavelength [Å]")
-ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
-ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
 
-text = (f"FIREFLY estimates\n"
-        f"Mass (log(M☉)): {ffmass:.3g}\n"
-        f"LW age (log(Gyr)): {ffage:.3g}\n"
-        f"LW Z ([Z/H]): {ffmetals:.3g}")
-ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
-        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
+#fig, ax = plt.subplots(figsize=(10, 5))
+#ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
+#ax.set_xlabel("Rest-frame wavelength [Å]")
+#ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
+#ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
 
-plt.tight_layout()
+#text = (f"FIREFLY estimates\n"
+#        f"Mass (log(M☉)): {ffmass:.3g}\n"
+#        f"LW age (log(Gyr)): {ffage:.3g}\n"
+#        f"LW Z ([Z/H]): {ffmetals:.3g}")
+#ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
+#        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_integrated_spectrum_manga-11942-12705.png"
-fig.savefig(save_path, dpi=300, bbox_inches="tight")
-plt.show()
+#plt.tight_layout()
 
-figa, axa = plt.subplots(figsize=(12, 4))
-axa.plot(wave_grid, snr, lw=0.7)
-axa.set_xlabel("Observed wavelength [Å]")
-axa.set_ylabel("S/N")
-axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
-plt.tight_layout()
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_snr_spectrum_manga-11942-12705.png"
-figa.savefig(save_path, dpi=300, bbox_inches="tight")
-plt.show()
+#save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_integrated_spectrum_manga-11942-12705.png"
+#fig.savefig(save_path, dpi=300, bbox_inches="tight")
+#plt.show()
+
+#figa, axa = plt.subplots(figsize=(12, 4))
+#axa.plot(wave_grid, snr, lw=0.7)
+#axa.set_xlabel("Observed wavelength [Å]")
+#axa.set_ylabel("S/N")
+#axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
+#plt.tight_layout()
+#save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_snr_spectrum_manga-11942-12705.png"
+#figa.savefig(save_path, dpi=300, bbox_inches="tight")
+#plt.show()

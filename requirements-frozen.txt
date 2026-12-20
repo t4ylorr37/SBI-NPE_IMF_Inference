@@ -8,3 +8,5 @@ fsps==0.5.0
 pandas
 sdss-mangadap==4.0.4
 dust_extinction
+h5py
+tqdm
