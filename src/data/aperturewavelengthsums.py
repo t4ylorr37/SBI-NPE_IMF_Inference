@@ -75,7 +75,7 @@ def integrated_spectrum(path):
         bad_bits = ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 10))
         valid_mask = ((ivar > 0) & ((mask & bad_bits) == 0) & np.isfinite(flux))
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
-        aperture_indices = flux[valid_3d_aperture] # right?
+        aperture_indices = np.flatnonzero(Re_mask.T) # Spatial indices of spaxels in the aperture
 
         # Flux sum
         flux_clean = np.where(valid_3d_aperture, flux, 0.0)
@@ -105,9 +105,11 @@ def integrated_spectrum(path):
             rho_k = (
                 (1 - t[k]) * corr_matrices[left[k]]
                 + t[k] * corr_matrices[right[k]])
-            ivar_ap = ivar[Re_mask]
+            ivar_ap = np.transpose(ivar, (1, 0, 2))[Re_mask.T]
+            valid_ap = np.transpose(valid_3d_aperture, (1, 0, 2))[Re_mask.T]
             q_by_wavelength = np.zeros_like(ivar_ap, dtype=float)
-            q_by_wavelength[valid_3d_aperture] = np.sqrt(1.0 / ivar_ap[valid_3d_aperture])
+            valid = valid_ap & (ivar_ap > 0) & np.isfinite(ivar_ap)
+            q_by_wavelength[valid] = np.sqrt(1.0 / ivar_ap[valid])
             q = q_by_wavelength[:, k]
             variance_sum = q @ (rho_k @ q)
             sigma_sum_corr[k] = np.sqrt(max(variance_sum, 0))
