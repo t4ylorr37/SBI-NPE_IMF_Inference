@@ -170,32 +170,3 @@ def initialize_hdf5(f, wave_grid):
     metadata = {"mangaid": string_dtype, "plateifu": string_dtype, "source_file": string_dtype, "firefly_mass": np.float64, "firefly_metallicity": np.float64, "firefly_age": np.float64}
     for name, dtype in metadata.items():
         f.create_dataset(name, shape=(0,), maxshape=(None,), dtype=dtype)
-
-fig, ax = plt.subplots(figsize=(10, 5))
-ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
-ax.set_xlabel("Rest-frame wavelength [Å]")
-ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
-ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
-
-text = (f"FIREFLY estimates\n"
-        f"Mass (log(M☉)): {ffmass:.3g}\n"
-        f"LW age (log(Gyr)): {ffage:.3g}\n"
-        f"LW Z ([Z/H]): {ffmetals:.3g}")
-ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
-        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
-
-plt.tight_layout()
-
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final4_test_integrated_spectrum_manga-11942-12705.png"
-fig.savefig(save_path, dpi=300, bbox_inches="tight")
-plt.show()
-
-figa, axa = plt.subplots(figsize=(12, 4))
-axa.plot(wave_grid, snr, lw=0.7)
-axa.set_xlabel("Observed wavelength [Å]")
-axa.set_ylabel("S/N")
-axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
-plt.tight_layout()
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final4_test_snr_spectrum_manga-11942-12705.png"
-figa.savefig(save_path, dpi=300, bbox_inches="tight")
-plt.show()
