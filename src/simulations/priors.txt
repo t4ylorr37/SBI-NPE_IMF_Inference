@@ -9,3 +9,35 @@ DUST_OLD = (0.0, 2.0)
 METALLICITY = (-1.3, 0.362)
 ALPHA = (-0.2, 0.6)
 VEL_DISP = (15.0, 350.0)
+
+FSPS parameters:
+
+zcontinuous - lag specifying how interpolation in metallicity of the simple stellar populations (SSPs) is performed before computing
+composite stellar population (CSP) models: (1) The SSPs are interpolated to the value of logzsol before the spectra and magnitudes are
+computed, and the value of zmet is ignored.
+add_neb_emission - Switch to turn on/off a nebular emission model (both continuum and line emission), based on Cloudy models from Nell Byler.
+add_neb_continuum - Switch to turn on/off the nebular continuum component 
+smooth_velocity -  Switch to choose smoothing in velocity space (True) or wavelength space.
+smooth_lsf - Switch to apply smoothing of the SSPs by a wavelength dependent line spread function, set_lsf() method for details.
+logzsol - Parameter describing the metallicity, given in units of log​(Z/Z☉​) 
+imf_type - (2) Kroupa (2001)
+imf_upper_limit - The upper limit of the IMF, in solar masses. Note that if this is above the maximum mass in the isochrones then those stars
+will not contribute to the spectrum but will affect the overall IMF normalization.
+imf_lower_limit - The lower limit of the IMF, in solar masses. Note that if this is below the minimum mass in the isochrones then those stars will
+not contribute to the spectrum but will affect the overall IMF normalization.
+masscut - truncate IMF above this value.
+imf1 - logarithmic slope of the IMF from 0.08 ≲ 𝑀 < 0.5⁢M☉
+imf2 -  logarithmic IMF slope between 0.5 < 𝑀 < 1.0 M☉
+imf3 - logarithmic slope of the IMF from 1.0 < 𝑀 ≲ 300M☉
+sigma_smooth - If smooth_velocity is True, the velocity dispersion in km/s.
+gas_logu - Log of the gas ionization parameter; relevant only for the nebular emission model.
+gas_logz - Log of the gas-phase metallicity; relevant only for the nebular emission model. In units of log​(Z/Z☉​)
+sfh - Defines the type of star formation history, normalized such that one solar mass of stars is formed over the full SFH: (4) Delayed tau-model.
+tau -  Defines e-folding time for the SFH, in Gyr.
+tage - Age, The units are Gyr. 
+dust1 - Dust parameter describing the attenuation of young stellar light.
+dust2 - Dust parameter describing the attenuation of old stellar light
+afe - 
+
+set_lsf(wave, sigma, wmin=None, wmax=None) - Set a wavelength dependent Gaussian line-spread function that will be applied to the SSPs.
+get_spectrum(zmet=None, tage=0.0, peraa=False) - Return spectra for the current CSP. peraa – (default: False) If True, return the spectrum in L☉/Å
