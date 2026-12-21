@@ -3,7 +3,8 @@ import numpy as np
 import h5py
 import os
 import glob
-from tqdm.auto import tqdm
+import pandas as pd
+from tqdm import tqdm
 from astropy.cosmology import WMAP9 as cosmo # WMAP 9 Year is a built-in object describing a cosmology with the parameters from the nine-year WMAP results
 import astropy.units as u
 from astropy.constants import L_sun
@@ -22,7 +23,9 @@ firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data
 cube_fold = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files"
 cube_paths = sorted(glob.glob(os.path.join(cube_fold, "*-LOGCUBE.fits.gz")))
 out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/integrated_spec_files/integrated_spectra_init.h5"
-path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11742-9102-LOGCUBE.fits.gz"
+errors_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/processing_errors.csv"
+
+error_log = []
 
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
@@ -37,8 +40,9 @@ def integrated_spectrum(path):
         gal_basic_info = firefly["GALAXY_INFO"].data
         gal_global_params = firefly["GLOBAL_PARAMETERS"].data
 
-        idx_firefly = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(gal_basic_info["MANGAID"]))
-        idx_dap = np.where(np.char.strip(header["MANGAID"]) == np.char.strip(dap["MANGAID"]))
+        mangaid_key = str(header["MANGAID"]).strip()
+        idx_firefly = np.where(np.char.strip(gal_basic_info["MANGAID"]).astype(str) == mangaid_key)
+        idx_dap = np.where(np.char.strip(dap["MANGAID"]).astype(str) == mangaid_key)
 
         redshift = dap["NSA_Z"][idx_dap][0]
         ebv = header["EBVGAL"] # Galactic reddening E(B-V)
@@ -73,7 +77,7 @@ def integrated_spectrum(path):
 
         # Constrain to only valid voxels
         bad_bits = ((1 << 0) | (1 << 1) | (1 << 2) | (1 << 3) | (1 << 10))
-        valid_mask = ((ivar > 0) & ((mask & bad_bits) == 0) & np.isfinite(flux))
+        valid_mask = ((ivar > 0) & np.isfinite(ivar) & ((mask & bad_bits) == 0) & np.isfinite(flux))
         valid_3d_aperture = valid_mask & Re_mask[:, :, np.newaxis]
         aperture_indices = np.flatnonzero(Re_mask.T) # Spatial indices of spaxels in the aperture
 
@@ -138,7 +142,15 @@ def integrated_spectrum(path):
         sigma_trimmed = sigma_rest[good_wave]
 
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
-        sigma_grid = np.interp(wave_grid, wave_trimmed, sigma_trimmed, left=np.nan, right=np.nan) # Variance grid
+        # Propagate variance linearly using squared interpolation weights, assuming neighboring wavelength samples are independent 
+        r = np.searchsorted(wave_trimmed, wave_grid) # Neighboring wavelength indices
+        r = np.clip(r, 1, len(wave_trimmed) - 1)
+        l = r - 1
+        w = ((wave_grid - wave_trimmed[l]) / (wave_trimmed[r] - wave_trimmed[l])) # Calculate how far each desired wavelength lies from its neighboring wavelengths to determin how much each neighbor contributes to the value
+        variance_grid = ((1 - w)**2 * sigma_trimmed[l]**2 + w**2 * sigma_trimmed[r]**2)
+        sigma_grid = np.sqrt(variance_grid)
+        outside = ((wave_grid < wave_trimmed[0]) | (wave_grid > wave_trimmed[-1]))
+        sigma_grid[outside] = np.nan
         
         # Change units to L☉/Å
         dist_Lum_cm = cosmo.luminosity_distance(redshift).to(u.cm).value
@@ -150,23 +162,71 @@ def integrated_spectrum(path):
 
         print(mangaid, pifu)
 
+        # sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
+        # snr = how strong the measured signal is relative to the uncertainty.
+        # uncertainty_mask identifies which wavelength points have valid, usable uncertainty measurements. Boolean
+
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask
 
-mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask = integrated_spectrum(path)
-    
-# sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
-# snr = how strong the measured signal is relative to the uncertainty.
-# uncertainty_mask identifies which wavelength points have valid, usable uncertainty measurements. Boolean
-
-def initialize_hdf5(f, wave_grid):
+def make_hdf5(f, wave_grid):
     n_bins = len(wave_grid)
-    f.create_dataset("wave_grid", data=wave_grid) # Shared wavelength grid
-    spectral_datasets = ["spectra", "uncertainties", "snr", "uncertainty_masks"] # Spectral datasets
-    for name in spectral_datasets:
-        dtype = np.bool_ if name == "uncertainty_masks" else np.float32
-        f.create_dataset(name, shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=dtype, compression="lzf")
-    string_dtype = h5py.string_dtype(encoding="utf-8") # Metadata datasets
-    metadata = {"mangaid": string_dtype, "plateifu": string_dtype, "source_file": string_dtype, "firefly_mass": np.float64, "firefly_metallicity": np.float64, "firefly_age": np.float64}
-    for name, dtype in metadata.items():
-        f.create_dataset(name, shape=(0,), maxshape=(None,), dtype=dtype)
+
+    string = h5py.string_dtype(encoding="utf-8")
+
+    f.create_dataset("wave_grid", data=wave_grid)
+    f.create_dataset("lum_grid", shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=np.float32, compression="lzf") # Each galaxy's spectrum is stored as one chunk.
+    f.create_dataset("uncertainty_grid", shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=np.float32, compression="lzf")
+    f.create_dataset("snr_grid", shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=np.float32, compression="lzf")
+    f.create_dataset("uncertainty_mask", shape=(0, n_bins), maxshape=(None, n_bins), chunks=(1, n_bins), dtype=bool, compression="lzf")
+    f.create_dataset("mangaid", shape=(0,), maxshape=(None,), dtype=string)
+    f.create_dataset("plateifu", shape=(0,), maxshape=(None,), dtype=string)
+    f.create_dataset("source_file", shape=(0,), maxshape=(None,), dtype=string)
+    f.create_dataset("ffmass", shape=(0,), maxshape=(None,), dtype=np.float32)
+    f.create_dataset("ffmetals", shape=(0,), maxshape=(None,), dtype=np.float32)
+    f.create_dataset("ffage", shape=(0,), maxshape=(None,), dtype=np.float32)
+
+def save_galaxy(f, out_data, source_file):
+    (mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask) = out_data
+    
+    if not np.allclose(f["wave_grid"][:], wave_grid):
+        raise ValueError("Wavelength grid mismatch.")
+
+    index = f["lum_grid"].shape[0]
+
+    values = {"lum_grid":lum_lsun, "uncertainty_grid":sigma_luminosity, "snr_grid":snr, "uncertainty_mask":uncertainty_mask,
+              "mangaid":mangaid, "plateifu":pifu, "source_file":str(source_file), "ffmass":ffmass, "ffmetals":ffmetals, "ffage":ffage}
+
+    for name, value in values.items():
+        dataset = f[name]
+        dataset.resize(index + 1, axis=0) # Increase the number of stored galaxies by 1
+        dataset[index] = value # Store the galaxy in the new row
+    f.flush()
+
+with h5py.File(out_path, "a") as f: # Append mode, if the file doesnt exist it is created, else it is added to
+    if "source_file" in f:
+        processed = set(f["source_file"][:].astype(str))
+    else:
+        processed = set()
+
+    for cube_path in tqdm(cube_paths[:4]):
+        filename = os.path.basename(cube_path)
+        if filename in processed:
+            continue
+        try:
+            out_data = integrated_spectrum(cube_path)
+
+            if "lum_grid" not in f:
+                make_hdf5(f, out_data[2])
+
+            save_galaxy(f, out_data, filename)
+
+        except Exception as e:
+            error_log.append({
+                "filename": filename,
+                "error": str(e)})
+
+    if error_log:
+        pd.DataFrame(error_log).to_csv(errors_path, index=False)
+
+    f.flush()
