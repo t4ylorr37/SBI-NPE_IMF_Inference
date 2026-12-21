@@ -86,36 +86,36 @@ def integrated_spectrum(path):
         flux_sum = np.sum(flux_clean, (0, 1)) # Sum of each wavelength across x and y axes of valid pixels
 
         # Getting spatial correlation matrices for uncertainty quantification
-        corr_waves = []
-        corr_matrices = []
+        corr_waves = [] # Refrence wavelengths assosiated with each correlation matrix
+        corr_matrices = [] # Correlation matrices for four bands
         corr_extensions = ["GCORREL", "RCORREL", "ICORREL", "ZCORREL"] # Sparse correlation matrices in the g, r, i, and z bands
-        for c in corr_extensions:
-            correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext=c, impose_triu=True, correlation=True)
-            corr_waves.append(hdul[c].header["BBWAVE"])
-            rho = correlation.full()
+        for c in corr_extensions: # Each band
+            correlation = Covariance.from_fits(hdul, ivar_ext=None, covar_ext=c, impose_triu=True, correlation=True) # Reads select corr matrix
+            corr_waves.append(hdul[c].header["BBWAVE"]) # Ref wavelength for the matrix
+            rho = correlation.full() # Spatial correlation matrix for the whole cube, each element is a correlation between two spaxels
             rho_ap = rho[aperture_indices, :][:, aperture_indices]
-            corr_matrices.append(rho_ap)
-        order = np.argsort(corr_waves)
+            corr_matrices.append(rho_ap) # Saves aperture specific correlation matrix
+        order = np.argsort(corr_waves) # Order ref waves (ascending)
         corr_waves = np.array(corr_waves)[order]
-        corr_matrices = [corr_matrices[i] for i in order]
+        corr_matrices = [corr_matrices[i] for i in order] # Order matrices (ascending)
 
         # Integrated wavelength variance accounting for correlation
-        right = np.clip(np.searchsorted(corr_waves, wave), 1, 3) # Find the two correlation matrices surrounding each wavelength
+        right = np.clip(np.searchsorted(corr_waves, wave), 1, 3) # Find the two correlation matrices surrounding the desired wavelength, left and right give two matrices for interpolation
         left = right - 1
-        t = (wave - corr_waves[left]) / (corr_waves[right] - corr_waves[left]) # Linear interpolation weights
-        t = np.clip(t, 0, 1)
-        sigma_sum_corr = np.zeros(len(wave))
-        ivar_ap = np.transpose(ivar, (1, 0, 2))[Re_mask.T]
-        valid_ap = np.transpose(valid_3d_aperture, (1, 0, 2))[Re_mask.T]
-        q_by_wavelength = np.zeros_like(ivar_ap, dtype=float)
+        t = (wave - corr_waves[left]) / (corr_waves[right] - corr_waves[left]) # Linear interpolation weights, interpolate the correlation of one wavelength according to its distance to the corr matrices
+        t = np.clip(t, 0, 1) # Prevent extrapolating beyond the refrence wavelength
+        sigma_sum_corr = np.zeros(len(wave)) # Empty array to store integrated uncertainty at every wavelength
+        ivar_ap = np.transpose(ivar, (1, 0, 2))[Re_mask.T] # Inverse variance for every spaxel in the aperture
+        valid_ap = np.transpose(valid_3d_aperture, (1, 0, 2))[Re_mask.T] # What spaxels are valid at each wavelength
+        q_by_wavelength = np.zeros_like(ivar_ap, dtype=float) # Zero array to hold std of every voxel
         valid = valid_ap & (ivar_ap > 0) & np.isfinite(ivar_ap)
-        q_by_wavelength[valid] = np.sqrt(1.0 / ivar_ap[valid])
-        for k in range(len(wave)): # Interpolate the spatial correlation matrix
+        q_by_wavelength[valid] = np.sqrt(1.0 / ivar_ap[valid]) # Converts ivar to std, array contains the standard deviation of every valid spaxel at every wavelength
+        for k in range(len(wave)): # Interpolate the spatial correlation matrix, loops through every wavelength bin
             rho_k = (
                 (1 - t[k]) * corr_matrices[left[k]]
                 + t[k] * corr_matrices[right[k]])
     
-            q = q_by_wavelength[:, k]
+            q = q_by_wavelength[:, k] # Extracts the standard deviations of all aperture spaxels at the current wavelength
             variance_sum = q @ (rho_k @ q)
             sigma_sum_corr[k] = np.sqrt(max(variance_sum, 0))
 
@@ -143,6 +143,7 @@ def integrated_spectrum(path):
         sigma_trimmed = sigma_rest[good_wave]
 
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
+        
         # Propagate variance linearly using squared interpolation weights, assuming neighboring wavelength samples are independent 
         r = np.searchsorted(wave_trimmed, wave_grid) # Neighboring wavelength indices
         r = np.clip(r, 1, len(wave_trimmed) - 1)
