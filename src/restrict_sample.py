@@ -20,7 +20,7 @@ with h5py.File(input_path, "r") as source:
             if key == "wave_grid":
                 destination.create_dataset(key, data=data[:])
             elif data.ndim > 0 and data.shape[0] == len(mangaids):
-                destination.create_dataset(key, data=data[keep], compression="lzf")
+                destination.create_dataset(key, data=data[:][keep], compression="lzf")
             else:
                 destination.create_dataset(key, data=data[:])
 
