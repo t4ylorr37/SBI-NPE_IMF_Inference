@@ -21,8 +21,8 @@ firefly = fits.open("/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data
 
 cube_fold = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files"
 cube_paths = sorted(glob.glob(os.path.join(cube_fold, "*-LOGCUBE.fits.gz")))
-out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/integrated_spec_files/integrated_spectra.h5"
-path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11983-3702-LOGCUBE.fits.gz"
+out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/integrated_spec_files/integrated_spectra_init.h5"
+path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube_files/manga-11742-9102-LOGCUBE.fits.gz"
 
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
@@ -49,8 +49,6 @@ def integrated_spectrum(path):
         pifu = header["PLATEIFU"]
         ra = flux_header["OBJRA"]
         dec = flux_header["OBJDEC"]
-
-        
 
         # 1 effective radius constraint
         Re = dap["NSA_ELPETRO_TH50_R"][idx_dap][0] # NSA elliptical Petrosian effective radius in the r-band; in arcseconds
@@ -152,6 +150,8 @@ def integrated_spectrum(path):
 
         # Save data and FIREFLY params
         return mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask
+
+mangaid, pifu, wave_grid, lum_lsun, ffmass, ffmetals, ffage, sigma_luminosity, snr, uncertainty_mask = integrated_spectrum(path)
     
 # sigma_luminosity = how uncertain luminosity density is at each point in the spectrum. L☉/Å
 # snr = how strong the measured signal is relative to the uncertainty.
@@ -169,31 +169,31 @@ def initialize_hdf5(f, wave_grid):
     for name, dtype in metadata.items():
         f.create_dataset(name, shape=(0,), maxshape=(None,), dtype=dtype)
 
-#fig, ax = plt.subplots(figsize=(10, 5))
-#ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
-#ax.set_xlabel("Rest-frame wavelength [Å]")
-#ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
-#ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
+fig, ax = plt.subplots(figsize=(10, 5))
+ax.plot(wave_grid, lum_lsun, lw=0.8, color="k")
+ax.set_xlabel("Rest-frame wavelength [Å]")
+ax.set_ylabel(r"$L_\lambda$ [$L_\odot$ / Å]")
+ax.set_title(f"MaNGA {pifu.strip()} {mangaid.strip()}")
 
-#text = (f"FIREFLY estimates\n"
-#        f"Mass (log(M☉)): {ffmass:.3g}\n"
-#        f"LW age (log(Gyr)): {ffage:.3g}\n"
-#        f"LW Z ([Z/H]): {ffmetals:.3g}")
-#ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
-#        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
+text = (f"FIREFLY estimates\n"
+        f"Mass (log(M☉)): {ffmass:.3g}\n"
+        f"LW age (log(Gyr)): {ffage:.3g}\n"
+        f"LW Z ([Z/H]): {ffmetals:.3g}")
+ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
+        fontsize=10, bbox=dict(boxstyle="round", facecolor="white", alpha=0.85))
 
-#plt.tight_layout()
+plt.tight_layout()
 
-#save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_integrated_spectrum_manga-11942-12705.png"
-#fig.savefig(save_path, dpi=300, bbox_inches="tight")
-#plt.show()
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final2_test_integrated_spectrum_manga-11942-12705.png"
+fig.savefig(save_path, dpi=300, bbox_inches="tight")
+plt.show()
 
-#figa, axa = plt.subplots(figsize=(12, 4))
-#axa.plot(wave_grid, snr, lw=0.7)
-#axa.set_xlabel("Observed wavelength [Å]")
-#axa.set_ylabel("S/N")
-#axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
-#plt.tight_layout()
-#save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final_test_snr_spectrum_manga-11942-12705.png"
-#figa.savefig(save_path, dpi=300, bbox_inches="tight")
-#plt.show()
+figa, axa = plt.subplots(figsize=(12, 4))
+axa.plot(wave_grid, snr, lw=0.7)
+axa.set_xlabel("Observed wavelength [Å]")
+axa.set_ylabel("S/N")
+axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
+plt.tight_layout()
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final2_test_snr_spectrum_manga-11942-12705.png"
+figa.savefig(save_path, dpi=300, bbox_inches="tight")
+plt.show()
