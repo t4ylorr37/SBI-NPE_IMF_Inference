@@ -145,6 +145,7 @@ def integrated_spectrum(path):
         flux_grid = np.interp(wave_grid, wave_trimmed, flux_trimmed, left=np.nan, right=np.nan) # Wavelength flux grid shifted to rest, trimmed to range, and interpolated to a common grid
         
         # Propagate variance linearly using squared interpolation weights, assuming neighboring wavelength samples are independent 
+        # Calculates wavelength specifc variance again, on the common grid
         r = np.searchsorted(wave_trimmed, wave_grid) # Neighboring wavelength indices
         r = np.clip(r, 1, len(wave_trimmed) - 1)
         l = r - 1
