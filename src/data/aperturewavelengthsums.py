@@ -210,7 +210,7 @@ with h5py.File(out_path, "a") as f: # Append mode, if the file doesnt exist it i
     else:
         processed = set()
 
-    for cube_path in tqdm(cube_paths[:4]):
+    for cube_path in tqdm(cube_paths[4:]):
         filename = os.path.basename(cube_path)
         if filename in processed:
             continue
