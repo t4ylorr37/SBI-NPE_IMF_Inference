@@ -129,7 +129,7 @@ def integrated_spectrum(path):
 
         # Constrain wavelength range & configure flux spectrum
         bins = 4460
-        wave_min, wave_max = 3600.0, 10050.0
+        wave_min, wave_max = 3600.0, 9050.0
         wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
         good_wave = (wave_rest >= wave_min) & (wave_rest <= wave_max)
@@ -186,7 +186,7 @@ ax.text(0.97, 0.97, text, transform=ax.transAxes, ha="right", va="top",
 
 plt.tight_layout()
 
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final2_test_integrated_spectrum_manga-11942-12705.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final3_test_integrated_spectrum_manga-11942-12705.png"
 fig.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
 
@@ -196,6 +196,6 @@ axa.set_xlabel("Observed wavelength [Å]")
 axa.set_ylabel("S/N")
 axa.set_title("Wavelength Dependent Integrated Spectrum S/N")
 plt.tight_layout()
-save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final2_test_snr_spectrum_manga-11942-12705.png"
+save_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/final3_test_snr_spectrum_manga-11942-12705.png"
 figa.savefig(save_path, dpi=300, bbox_inches="tight")
 plt.show()
