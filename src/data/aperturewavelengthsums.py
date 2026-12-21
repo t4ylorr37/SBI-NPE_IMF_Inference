@@ -105,15 +105,16 @@ def integrated_spectrum(path):
         t = (wave - corr_waves[left]) / (corr_waves[right] - corr_waves[left]) # Linear interpolation weights
         t = np.clip(t, 0, 1)
         sigma_sum_corr = np.zeros(len(wave))
+        ivar_ap = np.transpose(ivar, (1, 0, 2))[Re_mask.T]
+        valid_ap = np.transpose(valid_3d_aperture, (1, 0, 2))[Re_mask.T]
+        q_by_wavelength = np.zeros_like(ivar_ap, dtype=float)
+        valid = valid_ap & (ivar_ap > 0) & np.isfinite(ivar_ap)
+        q_by_wavelength[valid] = np.sqrt(1.0 / ivar_ap[valid])
         for k in range(len(wave)): # Interpolate the spatial correlation matrix
             rho_k = (
                 (1 - t[k]) * corr_matrices[left[k]]
                 + t[k] * corr_matrices[right[k]])
-            ivar_ap = np.transpose(ivar, (1, 0, 2))[Re_mask.T]
-            valid_ap = np.transpose(valid_3d_aperture, (1, 0, 2))[Re_mask.T]
-            q_by_wavelength = np.zeros_like(ivar_ap, dtype=float)
-            valid = valid_ap & (ivar_ap > 0) & np.isfinite(ivar_ap)
-            q_by_wavelength[valid] = np.sqrt(1.0 / ivar_ap[valid])
+    
             q = q_by_wavelength[:, k]
             variance_sum = q @ (rho_k @ q)
             sigma_sum_corr[k] = np.sqrt(max(variance_sum, 0))
