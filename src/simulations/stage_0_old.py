@@ -29,8 +29,8 @@ def generate_spectra():
         sp.params["sf_trunc"] = 10.0
         sp.params["tau"] = 1.0
         sp.params["tage"] = 12
-        sp.params["dust1"] = 0.5
-        sp.params["dust2"] = 0.3
+        sp.params["dust1"] = 1.7
+        sp.params["dust2"] = 1.5
         sp.params["afe"] = 0.2
 
         logzsol = 0.362 # metallicity
@@ -47,6 +47,13 @@ def generate_spectra():
         sp.params["imf3"] = imf3
 
         wave, spect = sp.get_spectrum(peraa=True)
+
+        print("Wave shape:", wave.shape)
+        print("Spectrum shape:", spect.shape)
+        print("FSPS wavelength array:", sp.wavelengths.shape)
+        print("Returned wavelength array:", wave.shape)
+        print("Returned spectrum:", spect.shape)
+        
         sim_id = f"stage_0_old_{n}"
         
         good_wave = (wave >= wave_min) & (wave <= wave_max)
