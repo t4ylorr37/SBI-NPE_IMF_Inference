@@ -30,14 +30,16 @@ imf1 - logarithmic slope of the IMF from 0.08 ≲ 𝑀 < 0.5⁢M☉
 imf2 -  logarithmic IMF slope between 0.5 < 𝑀 < 1.0 M☉
 imf3 - logarithmic slope of the IMF from 1.0 < 𝑀 ≲ 300M☉
 sigma_smooth - If smooth_velocity is True, the velocity dispersion in km/s.
-gas_logu - Log of the gas ionization parameter; relevant only for the nebular emission model.
-gas_logz - Log of the gas-phase metallicity; relevant only for the nebular emission model. In units of log​(Z/Z☉​)
+gas_logz - Log of the gas-phase metallicity; relevant only for the nebular emission model. In units of log​(Z/Z☉​). For the nebular model to be fully
+self-consistent, the gas phase metallicity and the stellar metallicity should be set to the same value. This effectively adds the emission spectrum to
+the same stellar spectrum that was used as the ionizing spectrum in Cloudy.
+sf_trunc - Truncation time of the SFH, in Gyr. *fix at 10
 sfh - Defines the type of star formation history, normalized such that one solar mass of stars is formed over the full SFH: (4) Delayed tau-model.
 tau -  Defines e-folding time for the SFH, in Gyr.
 tage - Age, The units are Gyr. 
 dust1 - Dust parameter describing the attenuation of young stellar light.
 dust2 - Dust parameter describing the attenuation of old stellar light
-afe - 
+afe - Alpha enhancement parameter.
 
 set_lsf(wave, sigma, wmin=None, wmax=None) - Set a wavelength dependent Gaussian line-spread function that will be applied to the SSPs.
 get_spectrum(zmet=None, tage=0.0, peraa=False) - Return spectra for the current CSP. peraa – (default: False) If True, return the spectrum in L☉/Å
