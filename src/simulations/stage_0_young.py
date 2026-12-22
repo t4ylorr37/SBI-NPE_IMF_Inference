@@ -27,7 +27,7 @@ def init_workers():
     sp.params["imf2"] = 2.3
     sp.params["gas_logz"] = -1.3
     sp.params["sfh"] = 4
-    sp.params["sf_trunc"] = 10.0
+    #sp.params["sf_trunc"] = 10.0
     sp.params["tau"] = 1.0
     sp.params["tage"] = 0.5
     sp.params["dust1"] = 1.5
