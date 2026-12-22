@@ -47,12 +47,6 @@ def generate_spectra():
         sp.params["imf3"] = imf3
 
         wave, spect = sp.get_spectrum(tage=12, peraa=True)
-
-        print("Wave shape:", wave.shape)
-        print("Spectrum shape:", spect.shape)
-        print("FSPS wavelength array:", sp.wavelengths.shape)
-        print("Returned wavelength array:", wave.shape)
-        print("Returned spectrum:", spect.shape)
         
         sim_id = f"stage_0_old_{n}"
         

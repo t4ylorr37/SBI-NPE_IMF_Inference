@@ -63,11 +63,11 @@ def generate_spectra(task):
         
     return spect, parameters, sim_id
 
-if __name__ == "__main__":
+if __name__ == "__main__": # Execute when file is ran directly
     rng = np.random.default_rng(seed=42)
     tasks = [(n, rng.uniform(0.3, 3.5), rng.uniform(1.3, 3.5)) for n in range(n_spec)]
 
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor:
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor: # Creates a pool of independent python proccesses to perform simulations independently
         results = list(executor.map(generate_spectra, tasks))
         spectra = np.array([r[0] for r in results])
         parameters = np.array([r[1] for r in results])
