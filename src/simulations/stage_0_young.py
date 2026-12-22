@@ -41,6 +41,12 @@ def generate_spectra(task):
     sp.params["imf3"] = imf3
 
     wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
+
+    print("Wave shape:", wave.shape)
+    print("Spectrum shape:", spect.shape)
+
+    if spect.ndim != 1:
+        raise ValueError(f"Expected 1D CSP spectrum, got {spect.shape}")
     
     good_wave = (wave >= wave_min) & (wave <= wave_max)
     wave = wave[good_wave]
