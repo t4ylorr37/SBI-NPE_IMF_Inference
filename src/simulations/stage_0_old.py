@@ -46,8 +46,7 @@ def generate_spectra():
         sp.params["imf1"] = imf1
         sp.params["imf3"] = imf3
 
-        wave, spect = sp.get_spectrum(peraa=True)
-        spect = np.sum(spect, axis=0)
+        wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
         print("Wave shape:", wave.shape)
         print("Spectrum shape:", spect.shape)
