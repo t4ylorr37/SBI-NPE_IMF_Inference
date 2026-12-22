@@ -46,14 +46,14 @@ def generate_spectra():
         sp.params["imf1"] = imf1
         sp.params["imf3"] = imf3
 
-        wave, spect = sp.get_spectrum(peraa=True)
+        wave, spect = sp.fsps.StellarPopulation.compute_csp(peraa=True)
 
         print("Wave shape:", wave.shape)
         print("Spectrum shape:", spect.shape)
         print("FSPS wavelength array:", sp.wavelengths.shape)
         print("Returned wavelength array:", wave.shape)
         print("Returned spectrum:", spect.shape)
-        
+
         sim_id = f"stage_0_old_{n}"
         
         good_wave = (wave >= wave_min) & (wave <= wave_max)
