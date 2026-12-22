@@ -18,6 +18,8 @@ sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_contin
 def generate_spectra():
     spectrum = []
     parameters = []
+    normalized_spectrum = []
+    normalization_factors = []
     sim_ids = []
     for n in range(n_spec):
         sp.params["sigma_smooth"] = 150
@@ -55,6 +57,12 @@ def generate_spectra():
         spect = spect[good_wave]
         spect = np.interp(wave_grid, wave, spect)
 
+        norm_region = (wave_grid >= 5450) & (wave_grid <= 5550)
+        normalization = np.nanmedian(spect[norm_region])
+        spect_norm = spect / normalization
+
+        normalized_spectrum.append(spect_norm)
+        normalization_factors.append(normalization)
         sim_ids.append(sim_id)
         spectrum.append(spect)
         parameters.append([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
