@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import os
 
-out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/old_stage_0_sims_TEST2.h5"
+out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/old_stage_0_sims.h5"
 n_spec = 1
 rng = np.random.default_rng(seed=42)
 
