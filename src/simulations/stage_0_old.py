@@ -60,7 +60,7 @@ def generate_spectra():
 
         print(f"Generated spectrum number {n+1}/{n_spec}")
 
-    return wave, np.array(spectrum), np.array(parameters), np.array(sim_ids)
+    return wave_grid, np.array(spectrum), np.array(parameters), np.array(sim_ids)
 
 wave, spectra, parameters, sim_ids = generate_spectra()
 param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
@@ -77,7 +77,7 @@ with h5py.File(out_path, "w") as f:
     f.create_dataset("wave_grid", data=wave_grid)
     f.create_dataset("spectra", data=spectra, compression="lzf")
     f.create_dataset("theta", data=parameters, compression="lzf")
-    f.attrs["theta_names"] = param_names
+    f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
     f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))
 
-# save: spectrum, wave grid, 9 theta parameters, lsf array, injected noise, galaxy identifier, metadata about the file
+# eventually save: spectrum, wave grid, 9 theta parameters, lsf array, injected noise, galaxy identifier, metadata about the file
