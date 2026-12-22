@@ -5,94 +5,78 @@ import numpy as np
 import pandas as pd
 import os
 
-from concurrent.futures import ProcessPoolExecutor
-
-out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/young_stage_0_sims.h5"
-n_spec = 1
-
-n_workers = 4
-sp = None
+out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/old_stage_0_sims.h5"
+n_spec = 100
+rng = np.random.default_rng(seed=42)
 
 bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
-def init_workers():
-    global sp
-    sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True,
-        zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300)
-    sp.params["sigma_smooth"] = 70
-    sp.params["smooth_lsf"] = False
-    sp.params["logzsol"] = -1.3
-    sp.params["imf2"] = 2.3
-    sp.params["gas_logz"] = -1.3
-    sp.params["sfh"] = 4
-    #sp.params["sf_trunc"] = 10.0
-    sp.params["tau"] = 1.0
-    sp.params["tage"] = 0.5
-    sp.params["dust1"] = 1.5
-    sp.params["dust2"] = 1.0
-    sp.params["afe"] = 0.2
+sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300)
 
-def generate_spectra(task):
+def generate_spectra():
+    spectrum = []
+    parameters = []
+    sim_ids = []
+    for n in range(n_spec):
+        sp.params["sigma_smooth"] = 70
+        sp.params["smooth_lsf"] = False
+        sp.params["logzsol"] = -1.3
+        sp.params["imf2"] = 2.3
+        sp.params["gas_logz"] = -1.3
+        sp.params["sfh"] = 4
+        sp.params["sf_trunc"] = 10.0
+        sp.params["tau"] = 1.0
+        sp.params["tage"] = 0.5
+        sp.params["dust1"] = 1.5
+        sp.params["dust2"] = 1.0
+        sp.params["afe"] = 0.2
 
-    n, imf1, imf3 = task
-    sp.params["imf1"] = imf1
-    sp.params["imf3"] = imf3
+        logzsol = -1.3 # metallicity
+        sigma_smooth = 70 # velocity dispersion
+        tau = 1.0 # exponentially declining sfh timescale
+        tage = 0.5 # age
+        dust1 = 1.5 # young stellar light dust attenuation
+        dust2 = 1.0 # old stellar light attenuation
+        afe = 0.2 # alpha abundance
 
-    wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
+        imf1 = rng.uniform(0.3, 3.5)
+        imf3 = rng.uniform(1.3, 3.5)
+        sp.params["imf1"] = imf1
+        sp.params["imf3"] = imf3
 
-    print("Wave shape:", wave.shape)
-    print("Spectrum shape:", spect.shape)
-
-    if spect.ndim != 1:
-        raise ValueError(f"Expected 1D CSP spectrum, got {spect.shape}")
-    
-    good_wave = (wave >= wave_min) & (wave <= wave_max)
-    wave = wave[good_wave]
-    spect = spect[good_wave]
-    spect = np.interp(wave_grid, wave, spect)
-
-    logzsol = -1.3 # metallicity
-    sigma_smooth = 70 # velocity dispersion
-    tau = 1.0 # exponentially declining sfh timescale
-    tage = 0.5 # age
-    dust1 = 1.5 # young stellar light dust attenuation
-    dust2 = 1 # old stellar light attenuation
-    afe = 0.2 # alpha abundance
-
-    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
-
-    sim_id = f"stage_0_young_{n}"
+        wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
         
-    print(f"Generated spectrum number {n+1}/{n_spec}")
+        sim_id = f"stage_0_young_{n}"
         
-    return spect, parameters, sim_id
+        good_wave = (wave >= wave_min) & (wave <= wave_max)
+        wave = wave[good_wave]
+        spect = spect[good_wave]
+        spect = np.interp(wave_grid, wave, spect)
 
-if __name__ == "__main__": # Execute when file is ran directly
-    rng = np.random.default_rng(seed=42)
-    tasks = [(n, rng.uniform(0.3, 3.5), rng.uniform(1.3, 3.5)) for n in range(n_spec)]
+        sim_ids.append(sim_id)
+        spectrum.append(spect)
+        parameters.append([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
 
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor: # Creates a pool of independent python proccesses to perform simulations independently
-        results = list(executor.map(generate_spectra, tasks))
-        spectra = np.array([r[0] for r in results])
-        parameters = np.array([r[1] for r in results])
-        sim_ids = np.array([r[2] for r in results])
+        print(f"Generated spectrum number {n+1}/{n_spec}")
 
-        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
+    return wave_grid, np.array(spectrum), np.array(parameters), np.array(sim_ids)
 
-        os.makedirs(os.path.dirname(out_path), exist_ok=True)
-        
-    with h5py.File(out_path, "w") as f:
-        # metadata
-        f.attrs["number_spectra"] = n_spec
-        f.attrs["spectral_units"] = "Lsun/Angstrom"
-        f.attrs["wavelength_units"] = "Angstrom"
-        f.attrs["simulations_stage"] = "Stage_0_young"
-        f.attrs["creation_date"] = pd.Timestamp.now().isoformat()
-            
-        f.create_dataset("wave_grid", data=wave_grid)
-        f.create_dataset("spectra", data=spectra, compression="lzf")
-        f.create_dataset("theta", data=parameters, compression="lzf")
-        f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
-        f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))
+wave, spectra, parameters, sim_ids = generate_spectra()
+param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
+os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
+with h5py.File(out_path, "w") as f:
+    # metadata
+    f.attrs["number_spectra"] = n_spec
+    f.attrs["spectral_units"] = "Lsun/Angstrom"
+    f.attrs["wavelength_units"] = "Angstrom"
+    f.attrs["simulations_stage"] = "Stage_0_young"
+    f.attrs["creation_date"] = pd.Timestamp.now().isoformat()
+
+    f.create_dataset("wave_grid", data=wave_grid)
+    f.create_dataset("spectra", data=spectra, compression="lzf")
+    f.create_dataset("theta", data=parameters, compression="lzf")
+    f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
+    f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))

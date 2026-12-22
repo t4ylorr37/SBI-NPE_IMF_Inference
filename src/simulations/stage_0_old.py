@@ -29,8 +29,8 @@ def generate_spectra():
         sp.params["sf_trunc"] = 10.0
         sp.params["tau"] = 1.0
         sp.params["tage"] = 12
-        sp.params["dust1"] = 1.7
-        sp.params["dust2"] = 1.5
+        sp.params["dust1"] = 0.5
+        sp.params["dust2"] = 0.3
         sp.params["afe"] = 0.2
 
         logzsol = 0.362 # metallicity
