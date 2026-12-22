@@ -6,7 +6,7 @@ import pandas as pd
 import os
 
 out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/old_stage_0_sims.h5"
-n_spec = 1
+n_spec = 100
 rng = np.random.default_rng(seed=42)
 
 bins = 4460
