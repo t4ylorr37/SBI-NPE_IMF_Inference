@@ -8,7 +8,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 
 out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/young_stage_0_sims.h5"
-n_spec = 100
+n_spec = 1
 
 n_workers = 4
 sp = None
