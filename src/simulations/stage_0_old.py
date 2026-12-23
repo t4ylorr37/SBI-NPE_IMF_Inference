@@ -30,7 +30,7 @@ def generate_spectra():
         sp.params["sfh"] = 4
         sp.params["sf_trunc"] = 10.0
         sp.params["tau"] = 1.0
-        sp.params["tage"] = 1
+        sp.params["tage"] = 12
         sp.params["dust1"] = 0.5
         sp.params["dust2"] = 0.3
         sp.params["afe"] = 0.2
@@ -38,7 +38,7 @@ def generate_spectra():
         logzsol = 0.362 # metallicity
         sigma_smooth = 150 # velocity dispersion
         tau = 1.0 # exponentially declining sfh timescale
-        tage = 1 # age
+        tage = 12 # age
         dust1 = 0.5 # young stellar light dust attenuation
         dust2 = 0.3 # old stellar light attenuation
         afe = 0.2 # alpha abundance
@@ -48,7 +48,7 @@ def generate_spectra():
         sp.params["imf1"] = imf1
         sp.params["imf3"] = imf3
 
-        wave, spect = sp.get_spectrum(tage=1, peraa=True)
+        wave, spect = sp.get_spectrum(tage=12, peraa=True)
         
         sim_id = f"stage_0_old_{n}"
         
