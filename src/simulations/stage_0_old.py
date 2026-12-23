@@ -49,6 +49,8 @@ def generate_spectra():
         sp.params["imf3"] = imf3
 
         wave, spect = sp.get_spectrum(tage=12, peraa=True)
+        print("Formed mass:", sp.formed_mass)
+        print("Surviving stellar mass:", sp.stellar_mass)
         
         sim_id = f"stage_0_old_{n}"
         
