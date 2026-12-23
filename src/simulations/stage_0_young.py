@@ -18,8 +18,7 @@ sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_contin
 def generate_spectra():
     spectrum = []
     parameters = []
-    normalized_spectrum = []
-    normalization_factors = []
+    
     sim_ids = []
     for n in range(n_spec):
         sp.params["sigma_smooth"] = 70
@@ -57,21 +56,15 @@ def generate_spectra():
         spect = spect[good_wave]
         spect = np.interp(wave_grid, wave, spect)
 
-        norm_region = (wave_grid >= 5450) & (wave_grid <= 5550)
-        normalization = np.nanmedian(spect[norm_region])
-        spect_norm = spect / normalization
-
-        normalized_spectrum.append(spect_norm)
-        normalization_factors.append(normalization)
         sim_ids.append(sim_id)
         spectrum.append(spect)
         parameters.append([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
 
         print(f"Generated spectrum number {n+1}/{n_spec}")
 
-    return wave_grid, np.array(spectrum), np.array(normalized_spectrum), np.array(normalization_factors), np.array(parameters), np.array(sim_ids)
+    return wave_grid, np.array(spectrum), np.array(parameters), np.array(sim_ids)
 
-wave, spectra, spectra_norm, norm_factors, parameters, sim_ids = generate_spectra()
+wave, spectra, parameters, sim_ids = generate_spectra()
 param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
 os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
@@ -88,5 +81,3 @@ with h5py.File(out_path, "w") as f:
     f.create_dataset("theta", data=parameters, compression="lzf")
     f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
     f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))
-    f.create_dataset("normalized_spectra", data=spectra_norm, compression="lzf")
-    f.create_dataset("normalization_factor", data=norm_factors, compression="lzf")
