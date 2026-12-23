@@ -51,6 +51,10 @@ def generate_spectra():
         wave, spect = sp.get_spectrum(tage=12, peraa=True)
         print("Formed mass:", sp.formed_mass)
         print("Surviving stellar mass:", sp.stellar_mass)
+        print("Dust mass:", sp.dust_mass)
+        print("Resolution", sp.resolutions)
+        print("Current sfr", sp.sfr)
+        print("Wavelengths", sp.wavelengths)
         
         sim_id = f"stage_0_old_{n}"
         
