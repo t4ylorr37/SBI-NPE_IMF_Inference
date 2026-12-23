@@ -13,7 +13,8 @@ bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
-sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300)
+sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
+                            add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
 
 def generate_spectra():
     spectrum = []

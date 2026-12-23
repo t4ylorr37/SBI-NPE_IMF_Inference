@@ -13,7 +13,8 @@ bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
-sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300)
+sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
+                            add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
 
 def generate_spectra():
     spectrum = []
@@ -28,16 +29,16 @@ def generate_spectra():
         sp.params["gas_logz"] = -1.3
         sp.params["sfh"] = 4
         sp.params["sf_trunc"] = 10.0
-        sp.params["tau"] = 1.0
-        sp.params["tage"] = 2
+        sp.params["tau"] = 5.0
+        sp.params["tage"] = 0.5
         sp.params["dust1"] = 1.5
         sp.params["dust2"] = 1.0
         sp.params["afe"] = 0.2
 
         logzsol = -1.3 # metallicity
         sigma_smooth = 70 # velocity dispersion
-        tau = 1.0 # exponentially declining sfh timescale
-        tage = 2 # age
+        tau = 5.0 # exponentially declining sfh timescale
+        tage = 0.5 # age
         dust1 = 1.5 # young stellar light dust attenuation
         dust2 = 1.0 # old stellar light attenuation
         afe = 0.2 # alpha abundance
@@ -47,7 +48,7 @@ def generate_spectra():
         sp.params["imf1"] = imf1
         sp.params["imf3"] = imf3
 
-        wave, spect = sp.get_spectrum(tage=2, peraa=True)
+        wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
         
         sim_id = f"stage_0_young_{n}"
         
