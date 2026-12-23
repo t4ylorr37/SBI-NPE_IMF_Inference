@@ -48,7 +48,7 @@ def generate_spectra():
         sp.params["imf1"] = imf1
         sp.params["imf3"] = imf3
 
-        wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
+        wave, spect = sp.get_spectrum(tage=12, peraa=True)
         
         sim_id = f"stage_0_young_{n}"
         
