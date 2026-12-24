@@ -6,7 +6,7 @@ import pandas as pd
 import os
 import sys
 sys.path.append("/content/SBI-NPE_IMF_Inference/src")
-from data.extract_lsf import lsf_arr
+#from data.extract_lsf import lsf_arr
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -25,7 +25,7 @@ def init_workers():
     sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
     sp.params["sigma_smooth"] = 150
-    sp.params["smooth_lsf"] = True
+    #sp.params["smooth_lsf"] = True
     sp.params["logzsol"] = 0.362
     sp.params["imf2"] = 2.3
     sp.params["gas_logz"] = 0.362
@@ -35,7 +35,6 @@ def init_workers():
     sp.params["tage"] = 12
     sp.params["dust1"] = 0.5
     sp.params["dust2"] = 0.3
-    sp.params["afe"] = 0.2
 
 def generate_spectra(task):
     n, imf1, imf3 = task
@@ -46,11 +45,10 @@ def generate_spectra(task):
     tage = 12 # age
     dust1 = 0.5 # young stellar light dust attenuation
     dust2 = 0.3 # old stellar light attenuation
-    afe = 0.2 # alpha abundance
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
 
-    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), lsf_arr)
+    #sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), lsf_arr)
 
     wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
@@ -82,7 +80,7 @@ if __name__ == "__main__":
         parameters = np.array([r[1] for r in results])
         sim_ids = np.array([r[2] for r in results])
 
-        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
+        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2']
 
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
 

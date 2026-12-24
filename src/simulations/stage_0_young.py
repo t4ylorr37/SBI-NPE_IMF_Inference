@@ -6,7 +6,7 @@ import pandas as pd
 import os
 import sys
 sys.path.append("/content/SBI-NPE_IMF_Inference/src")
-from data.extract_lsf import lsf_arr
+#from data.extract_lsf import lsf_arr
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -26,9 +26,9 @@ def init_workers():
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
     sp.params["sigma_smooth"] = 70
     #sp.params["smooth_lsf"] = True
-    sp.params["logzsol"] = -1
+    sp.params["logzsol"] = -1.0
     sp.params["imf2"] = 2.3
-    sp.params["gas_logz"] = -1
+    sp.params["gas_logz"] = -1.0
     sp.params["sfh"] = 4
     sp.params["sf_trunc"] = 10.0
     sp.params["tau"] = 5.0
@@ -42,7 +42,7 @@ def generate_spectra(task):
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
     
-    logzsol = -1 # metallicity
+    logzsol = -1.0 # metallicity
     sigma_smooth = 70 # velocity dispersion
     tau = 5.0 # exponentially declining sfh timescale
     tage = 0.5 # age
@@ -85,16 +85,16 @@ if __name__ == "__main__":
 
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
-with h5py.File(out_path, "w") as f:
-    # metadata
-    f.attrs["number_spectra"] = n_spec
-    f.attrs["spectral_units"] = "Lsun/Angstrom"
-    f.attrs["wavelength_units"] = "Angstrom"
-    f.attrs["simulations_stage"] = "Stage_0_young"
-    f.attrs["creation_date"] = pd.Timestamp.now().isoformat()
+    with h5py.File(out_path, "w") as f:
+        # metadata
+        f.attrs["number_spectra"] = n_spec
+        f.attrs["spectral_units"] = "Lsun/Angstrom"
+        f.attrs["wavelength_units"] = "Angstrom"
+        f.attrs["simulations_stage"] = "Stage_0_young"
+        f.attrs["creation_date"] = pd.Timestamp.now().isoformat()
 
-    f.create_dataset("wave_grid", data=wave_grid)
-    f.create_dataset("spectra", data=spectra, compression="lzf")
-    f.create_dataset("theta", data=parameters, compression="lzf")
-    f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
-    f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))
+        f.create_dataset("wave_grid", data=wave_grid)
+        f.create_dataset("spectra", data=spectra, compression="lzf")
+        f.create_dataset("theta", data=parameters, compression="lzf")
+        f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
+        f.create_dataset("sim_id", data=np.array(sim_ids, dtype=h5py.string_dtype("utf-8")))
