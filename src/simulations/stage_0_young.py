@@ -39,6 +39,9 @@ def init_workers():
 
 def generate_spectra(task):
     n, imf1, imf3 = task
+
+    sp.params["imf1"] = imf1
+    sp.params["imf3"] = imf3
     
     logzsol = -1.3 # metallicity
     sigma_smooth = 70 # velocity dispersion
@@ -48,9 +51,15 @@ def generate_spectra(task):
     dust2 = 1.0 # old stellar light attenuation
     afe = 0.2 # alpha abundance
 
+    assert wave_grid.ndim == 1
+    assert lsf_arr.ndim == 1
+    assert wave_grid.shape == lsf_arr.shape
+    assert np.all(np.diff(wave_grid) > 0)
+    assert np.all(np.isfinite(lsf_arr))
+    assert np.all(lsf_arr >= 0)
     sp.set_lsf(wave_grid, lsf_arr)
 
-    wave, spect = sp.get_spectrum(tage=12, peraa=True)
+    wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
 
     target_mass = 1e10  # Solar masses
     current_mass = sp.stellar_mass
