@@ -7,7 +7,7 @@ cube_fold = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Empirical data/logcube
 cube_paths = sorted(glob.glob(os.path.join(cube_fold, "*-LOGCUBE.fits.gz")))
 
 rng = np.random.default_rng(seed=42)
-cube_selected = rng.choice(cube_paths[0], cube_paths[-1])
+cube_selected = rng.choice(cube_paths)
 
 with fits.open(cube_selected) as hdul:
     lsf = hdul["LSFPOST"].data
