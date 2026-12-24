@@ -32,7 +32,7 @@ def init_workers():
     sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
     sp.params["sigma_smooth"] = sigma_smooth
-    #sp.params["smooth_lsf"] = True
+    sp.params["smooth_lsf"] = False
     sp.params["logzsol"] = logzsol
     sp.params["imf2"] = 2.3
     sp.params["gas_logz"] = logzsol
