@@ -5,80 +5,81 @@ import numpy as np
 import pandas as pd
 import os
 
+from concurrent.futures import ProcessPoolExecutor
+
 out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/young_stage_0_sims.h5"
 n_spec = 1
-rng = np.random.default_rng(seed=42)
+
+n_workers = 4
+sp = None
 
 bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
-sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
+def init_workers():
+    global sp
+    sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
+    sp.params["sigma_smooth"] = 70
+    sp.params["smooth_lsf"] = False
+    sp.params["logzsol"] = -1.3
+    sp.params["imf2"] = 2.3
+    sp.params["gas_logz"] = -1.3
+    sp.params["sfh"] = 4
+    sp.params["sf_trunc"] = 10.0
+    sp.params["tau"] = 5.0
+    sp.params["tage"] = 0.5
+    sp.params["dust1"] = 1.5
+    sp.params["dust2"] = 1.0
+    sp.params["afe"] = 0.2
 
-def generate_spectra():
-    spectrum = []
-    parameters = []
+def generate_spectra(task):
+    n, imf1, imf3 = task
     
-    sim_ids = []
-    for n in range(n_spec):
-        sp.params["sigma_smooth"] = 70
-        sp.params["smooth_lsf"] = False
-        sp.params["logzsol"] = -1.3
-        sp.params["imf2"] = 2.3
-        sp.params["gas_logz"] = -1.3
-        sp.params["sfh"] = 4
-        sp.params["sf_trunc"] = 10.0
-        sp.params["tau"] = 5.0
-        sp.params["tage"] = 0.5
-        sp.params["dust1"] = 1.5
-        sp.params["dust2"] = 1.0
-        sp.params["afe"] = 0.2
+    logzsol = -1.3 # metallicity
+    sigma_smooth = 70 # velocity dispersion
+    tau = 5.0 # exponentially declining sfh timescale
+    tage = 0.5 # age
+    dust1 = 1.5 # young stellar light dust attenuation
+    dust2 = 1.0 # old stellar light attenuation
+    afe = 0.2 # alpha abundance
 
-        logzsol = -1.3 # metallicity
-        sigma_smooth = 70 # velocity dispersion
-        tau = 5.0 # exponentially declining sfh timescale
-        tage = 0.5 # age
-        dust1 = 1.5 # young stellar light dust attenuation
-        dust2 = 1.0 # old stellar light attenuation
-        afe = 0.2 # alpha abundance
+    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins))
 
-        imf1 = rng.uniform(0.3, 3.5)
-        imf3 = rng.uniform(1.3, 3.5)
-        sp.params["imf1"] = imf1
-        sp.params["imf3"] = imf3
+    wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
-        wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
-        print("Formed mass:", sp.formed_mass)
-        print("Surviving stellar mass:", sp.stellar_mass)
-        print("Dust mass:", sp.dust_mass)
-        print("Resolution", sp.resolutions)
-        print("Current sfr", sp.sfr)
-        print("Wavelengths", sp.wavelengths)
-
-        target_mass = 1e10  # Solar masses
-        current_mass = sp.stellar_mass
-        mass_scaling = target_mass / current_mass
-        spect = spect * mass_scaling
+    target_mass = 1e10  # Solar masses
+    current_mass = sp.stellar_mass
+    mass_scaling = target_mass / current_mass
+    spect = spect * mass_scaling
         
-        sim_id = f"stage_0_young_{n}"
+    sim_id = f"stage_0_young_{n}"
         
-        good_wave = (wave >= wave_min) & (wave <= wave_max)
-        wave = wave[good_wave]
-        spect = spect[good_wave]
-        spect = np.interp(wave_grid, wave, spect)
+    good_wave = (wave >= wave_min) & (wave <= wave_max)
+    wave = wave[good_wave]
+    spect = spect[good_wave]
+    spect = np.interp(wave_grid, wave, spect)
 
-        sim_ids.append(sim_id)
-        spectrum.append(spect)
-        parameters.append([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
+    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
 
-        print(f"Generated spectrum number {n+1}/{n_spec}")
+    print(f"Generated spectrum number {n+1}/{n_spec}")
 
-    return wave_grid, np.array(spectrum), np.array(parameters), np.array(sim_ids)
+    return spect, parameters, sim_id
 
-wave, spectra, parameters, sim_ids = generate_spectra()
-param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
-os.makedirs(os.path.dirname(out_path), exist_ok=True)
+if __name__ == "__main__":
+    rng = np.random.default_rng(seed=42)
+    tasks = [(n, rng.uniform(0.3, 3.5), rng.uniform(1.3, 3.5)) for n in range(n_spec)]
+
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor:
+        results = list(executor.map(generate_spectra, tasks))
+        spectra = np.array([r[0] for r in results])
+        parameters = np.array([r[1] for r in results])
+        sim_ids = np.array([r[2] for r in results])
+
+        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
+
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
 with h5py.File(out_path, "w") as f:
     # metadata
