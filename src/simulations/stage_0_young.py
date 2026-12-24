@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import os
-import src/data/extract_lsf
+import src.data.extract_lsf
 
 from concurrent.futures import ProcessPoolExecutor
 
