@@ -4,7 +4,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import os
-import src.data.extract_lsf
+import sys
+sys.path.append("/content/drive/MyDrive/SBI-NPE_IMF_Inference/src")
+from data.extract_lsf import lsf_arr
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -48,7 +50,7 @@ def generate_spectra(task):
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
 
-    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), extract_lsf.lsf_arr)
+    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), lsf_arr)
 
     wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
