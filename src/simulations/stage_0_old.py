@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import os
+import extract_lsf
 
 from concurrent.futures import ProcessPoolExecutor
 
@@ -47,7 +48,7 @@ def generate_spectra(task):
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
 
-    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins))
+    sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), extract_lsf.lsf_arr)
 
     wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
