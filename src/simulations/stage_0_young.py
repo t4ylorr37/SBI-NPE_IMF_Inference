@@ -26,9 +26,9 @@ def init_workers():
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
     sp.params["sigma_smooth"] = 70
     #sp.params["smooth_lsf"] = True
-    sp.params["logzsol"] = -1.3
+    sp.params["logzsol"] = -1
     sp.params["imf2"] = 2.3
-    sp.params["gas_logz"] = -1.3
+    sp.params["gas_logz"] = -1
     sp.params["sfh"] = 4
     sp.params["sf_trunc"] = 10.0
     sp.params["tau"] = 5.0
