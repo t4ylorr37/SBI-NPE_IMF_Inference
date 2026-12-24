@@ -55,6 +55,11 @@ def generate_spectra():
         print("Resolution", sp.resolutions)
         print("Current sfr", sp.sfr)
         print("Wavelengths", sp.wavelengths)
+
+        target_mass = 1e10  # Solar masses
+        current_mass = sp.stellar_mass
+        mass_scaling = target_mass / current_mass
+        spect = spect * mass_scaling
         
         sim_id = f"stage_0_young_{n}"
         
