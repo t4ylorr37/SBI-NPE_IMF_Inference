@@ -20,31 +20,32 @@ bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
+logzsol = 0.362 # metallicity
+sigma_smooth = 150 # velocity dispersion
+tau = 1.0 # exponentially declining sfh timescale
+tage = 12 # age
+dust1 = 0.5 # young stellar light dust attenuation
+dust2 = 0.3 # old stellar light attenuation
+
 def init_workers():
     global sp
     sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
-    sp.params["sigma_smooth"] = 150
+    sp.params["sigma_smooth"] = sigma_smooth
     #sp.params["smooth_lsf"] = True
-    sp.params["logzsol"] = 0.362
+    sp.params["logzsol"] = logzsol
     sp.params["imf2"] = 2.3
-    sp.params["gas_logz"] = 0.362
+    sp.params["gas_logz"] = logzsol
     sp.params["sfh"] = 4
     sp.params["sf_trunc"] = 10.0
-    sp.params["tau"] = 1.0
-    sp.params["tage"] = 12
-    sp.params["dust1"] = 0.5
-    sp.params["dust2"] = 0.3
+    sp.params["tau"] = tau
+    sp.params["tage"] = tage
+    sp.params["dust1"] = dust1
+    sp.params["dust2"] = dust2
 
 def generate_spectra(task):
     n, imf1, imf3 = task
 
-    logzsol = 0.362 # metallicity
-    sigma_smooth = 150 # velocity dispersion
-    tau = 1.0 # exponentially declining sfh timescale
-    tage = 12 # age
-    dust1 = 0.5 # young stellar light dust attenuation
-    dust2 = 0.3 # old stellar light attenuation
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
 
