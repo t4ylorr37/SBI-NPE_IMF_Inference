@@ -13,6 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/young_stage_0_sims.h5"
 n_spec = 1
 
+print(np.max(lsf_arr), np.nanmedian(lsf_arr), np.min(lsf_arr))
+
 n_workers = 4
 sp = None
 
