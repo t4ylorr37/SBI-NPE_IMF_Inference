@@ -35,7 +35,6 @@ def init_workers():
     sp.params["tage"] = 0.5
     sp.params["dust1"] = 1.5
     sp.params["dust2"] = 1.0
-    #sp.params["afe"] = 0.2
 
 def generate_spectra(task):
     n, imf1, imf3 = task
@@ -43,13 +42,12 @@ def generate_spectra(task):
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
     
-    logzsol = -1.3 # metallicity
+    logzsol = -1 # metallicity
     sigma_smooth = 70 # velocity dispersion
     tau = 5.0 # exponentially declining sfh timescale
     tage = 0.5 # age
     dust1 = 1.5 # young stellar light dust attenuation
     dust2 = 1.0 # old stellar light attenuation
-    #afe = 0.2 # alpha abundance
 
     #sp.set_lsf(wave_grid, lsf_arr)
 
