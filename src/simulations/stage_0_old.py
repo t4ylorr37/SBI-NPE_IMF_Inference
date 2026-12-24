@@ -64,7 +64,7 @@ def generate_spectra(task):
     spect = spect[good_wave]
     spect = np.interp(wave_grid, wave, spect)
 
-    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
+    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2])
 
     print(f"Generated spectrum number {n+1}/{n_spec}")
 
