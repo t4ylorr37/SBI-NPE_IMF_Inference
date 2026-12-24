@@ -25,7 +25,7 @@ def init_workers():
     sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
                             add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
     sp.params["sigma_smooth"] = 70
-    sp.params["smooth_lsf"] = True
+    #sp.params["smooth_lsf"] = True
     sp.params["logzsol"] = -1.3
     sp.params["imf2"] = 2.3
     sp.params["gas_logz"] = -1.3
@@ -51,15 +51,9 @@ def generate_spectra(task):
     dust2 = 1.0 # old stellar light attenuation
     afe = 0.2 # alpha abundance
 
-    assert wave_grid.ndim == 1
-    assert lsf_arr.ndim == 1
-    assert wave_grid.shape == lsf_arr.shape
-    assert np.all(np.diff(wave_grid) > 0)
-    assert np.all(np.isfinite(lsf_arr))
-    assert np.all(lsf_arr >= 0)
-    sp.set_lsf(wave_grid, lsf_arr)
+    #sp.set_lsf(wave_grid, lsf_arr)
 
-    wave, spect = sp.get_spectrum(tage=0.5, peraa=True)
+    wave, spect = sp.get_spectrum(tage=tage, peraa=True)
 
     target_mass = 1e10  # Solar masses
     current_mass = sp.stellar_mass
