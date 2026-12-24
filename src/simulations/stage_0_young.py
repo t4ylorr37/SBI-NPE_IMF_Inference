@@ -35,7 +35,7 @@ def init_workers():
     sp.params["tage"] = 0.5
     sp.params["dust1"] = 1.5
     sp.params["dust2"] = 1.0
-    sp.params["afe"] = 0.2
+    #sp.params["afe"] = 0.2
 
 def generate_spectra(task):
     n, imf1, imf3 = task
@@ -49,7 +49,7 @@ def generate_spectra(task):
     tage = 0.5 # age
     dust1 = 1.5 # young stellar light dust attenuation
     dust2 = 1.0 # old stellar light attenuation
-    afe = 0.2 # alpha abundance
+    #afe = 0.2 # alpha abundance
 
     #sp.set_lsf(wave_grid, lsf_arr)
 
@@ -67,7 +67,7 @@ def generate_spectra(task):
     spect = spect[good_wave]
     spect = np.interp(wave_grid, wave, spect)
 
-    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2, afe])
+    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2])
 
     print(f"Generated spectrum number {n+1}/{n_spec}")
 
@@ -83,7 +83,7 @@ if __name__ == "__main__":
         parameters = np.array([r[1] for r in results])
         sim_ids = np.array([r[2] for r in results])
 
-        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2', 'afe']
+        param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2']
 
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
