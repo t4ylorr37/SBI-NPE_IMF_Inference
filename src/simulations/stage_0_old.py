@@ -53,7 +53,7 @@ def generate_spectra(task):
 
     wave, spect = sp.get_spectrum(tage=12, peraa=True)
 
-    target_mass = 1e10  # Solar masses
+    target_mass = 2.068149837e10  # Solar masses
     current_mass = sp.stellar_mass
     mass_scaling = target_mass / current_mass
     spect = spect * mass_scaling
