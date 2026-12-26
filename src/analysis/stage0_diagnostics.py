@@ -32,7 +32,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         fe_w, fe_f = wave_grid[fe_ftband], sspectra[:,fe_ftband]
         cont_slope = (fe_flux_blue - fe_flux_red) / (fe_wave_blue - fe_wave_red)
         cont = fe_flux_blue[:, None] + cont_slope[:, None] * (fe_w[None, :] - fe_wave_blue)
-        fe_index = np.trapz(1 - fe_f / cont, fe_w, axis=1) # 1 EW per spectrum in angstroms
+        fe_index = np.trapezoid(1 - fe_f / cont, fe_w, axis=1) # 1 EW per spectrum in angstroms
 
         #NaI0.82
         na_bluelow, na_bluehigh = 8170, 8177
@@ -48,7 +48,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         na_w, na_f = wave_grid[na_ftband], sspectra[:,na_ftband]
         cont_slope = (na_flux_blue - na_flux_red) / (na_wave_blue - na_wave_red)
         cont = na_flux_blue[:, None] + cont_slope[:, None] * (na_w[None, :] - na_wave_blue)
-        na_index = np.trapz(1 - na_f / cont, na_w, axis=1) # 1 EW per spectrum in angstroms
+        na_index = np.trapezoid(1 - na_f / cont, na_w, axis=1) # 1 EW per spectrum in angstroms
 
         # CaII0.86
         ca1_bluelow, ca1_bluehigh = 8474, 8484
@@ -64,7 +64,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca1_w, ca1_f = wave_grid[ca1_ftband], sspectra[:,ca1_ftband]
         cont_slope = (ca1_flux_blue - ca1_flux_red) / (ca1_wave_blue - ca1_wave_red)
         cont = ca1_flux_blue[:, None] + cont_slope[:, None] * (ca1_w[None, :] - ca1_wave_blue)
-        ca1_index = np.trapz(1 - ca1_f / cont, ca1_w, axis=1) # 1 EW per spectrum in angstroms
+        ca1_index = np.trapezoid(1 - ca1_f / cont, ca1_w, axis=1) # 1 EW per spectrum in angstroms
 
         ca2_bluelow, ca2_bluehigh = 8474, 8484
         ca2_redlow, ca2_redhigh = 8565, 8577
@@ -79,7 +79,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca2_w, ca2_f = wave_grid[ca2_ftband], sspectra[:,ca2_ftband]
         cont_slope = (ca2_flux_blue - ca2_flux_red) / (ca2_wave_blue - ca2_wave_red)
         cont = ca2_flux_blue[:, None] + cont_slope[:, None] * (ca2_w[None, :] - ca2_wave_blue)
-        ca2_index = np.trapz(1 - ca2_f / cont, ca2_w, axis=1) # 1 EW per spectrum in angstroms
+        ca2_index = np.trapezoid(1 - ca2_f / cont, ca2_w, axis=1) # 1 EW per spectrum in angstroms
 
         ca3_bluelow, ca3_bluehigh = 8619, 8642
         ca3_redlow, ca3_redhigh = 8700, 8725
@@ -94,7 +94,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca3_w, ca3_f = wave_grid[ca3_ftband], sspectra[:,ca3_ftband]
         cont_slope = (ca3_flux_blue - ca3_flux_red) / (ca3_wave_blue - ca3_wave_red)
         cont = ca3_flux_blue[:, None] + cont_slope[:, None] * (ca3_w[None, :] - ca3_wave_blue)
-        ca3_index = np.trapz(1 - ca3_f / cont, ca3_w, axis=1) # 1 EW per spectrum in angstroms
+        ca3_index = np.trapezoid(1 - ca3_f / cont, ca3_w, axis=1) # 1 EW per spectrum in angstroms
 
         return TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index
 
@@ -150,7 +150,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         fe_w, fe_f = wave_grid[fe_ftband], sspectra[:,fe_ftband]
         cont_slope = (fe_flux_blue - fe_flux_red) / (fe_wave_blue - fe_wave_red)
         cont = fe_flux_blue[:, None] + cont_slope[:, None] * (fe_w[None, :] - fe_wave_blue)
-        fe_index = np.trapz(1 - fe_f / cont, fe_w, axis=1) # 1 EW per spectrum in angstroms
+        fe_index = np.trapezoid(1 - fe_f / cont, fe_w, axis=1) # 1 EW per spectrum in angstroms
 
         #NaI0.82
         na_bluelow, na_bluehigh = 8170, 8177
@@ -166,7 +166,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         na_w, na_f = wave_grid[na_ftband], sspectra[:,na_ftband]
         cont_slope = (na_flux_blue - na_flux_red) / (na_wave_blue - na_wave_red)
         cont = na_flux_blue[:, None] + cont_slope[:, None] * (na_w[None, :] - na_wave_blue)
-        na_index = np.trapz(1 - na_f / cont, na_w, axis=1) # 1 EW per spectrum in angstroms
+        na_index = np.trapezoid(1 - na_f / cont, na_w, axis=1) # 1 EW per spectrum in angstroms
 
         # CaII0.86
         ca1_bluelow, ca1_bluehigh = 8474, 8484
@@ -182,7 +182,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca1_w, ca1_f = wave_grid[ca1_ftband], sspectra[:,ca1_ftband]
         cont_slope = (ca1_flux_blue - ca1_flux_red) / (ca1_wave_blue - ca1_wave_red)
         cont = ca1_flux_blue[:, None] + cont_slope[:, None] * (ca1_w[None, :] - ca1_wave_blue)
-        ca1_index = np.trapz(1 - ca1_f / cont, ca1_w, axis=1) # 1 EW per spectrum in angstroms
+        ca1_index = np.trapezoid(1 - ca1_f / cont, ca1_w, axis=1) # 1 EW per spectrum in angstroms
 
         ca2_bluelow, ca2_bluehigh = 8474, 8484
         ca2_redlow, ca2_redhigh = 8565, 8577
@@ -197,7 +197,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca2_w, ca2_f = wave_grid[ca2_ftband], sspectra[:,ca2_ftband]
         cont_slope = (ca2_flux_blue - ca2_flux_red) / (ca2_wave_blue - ca2_wave_red)
         cont = ca2_flux_blue[:, None] + cont_slope[:, None] * (ca2_w[None, :] - ca2_wave_blue)
-        ca2_index = np.trapz(1 - ca2_f / cont, ca2_w, axis=1) # 1 EW per spectrum in angstroms
+        ca2_index = np.trapezoid(1 - ca2_f / cont, ca2_w, axis=1) # 1 EW per spectrum in angstroms
 
         ca3_bluelow, ca3_bluehigh = 8619, 8642
         ca3_redlow, ca3_redhigh = 8700, 8725
@@ -212,7 +212,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         ca3_w, ca3_f = wave_grid[ca3_ftband], sspectra[:,ca3_ftband]
         cont_slope = (ca3_flux_blue - ca3_flux_red) / (ca3_wave_blue - ca3_wave_red)
         cont = ca3_flux_blue[:, None] + cont_slope[:, None] * (ca3_w[None, :] - ca3_wave_blue)
-        ca3_index = np.trapz(1 - ca3_f / cont, ca3_w, axis=1) # 1 EW per spectrum in angstroms
+        ca3_index = np.trapezoid(1 - ca3_f / cont, ca3_w, axis=1) # 1 EW per spectrum in angstroms
 
         return TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index
 
