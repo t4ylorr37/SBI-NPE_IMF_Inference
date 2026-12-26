@@ -98,27 +98,10 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
 
         return TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index
 
-    sims = []
-    TiO = []
-    na = []
-    fe = []
-    ca1 = []
-    ca2 = []
-    ca3 = []
-
-    for sim in range(len(sim_ids)):
-        TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index = EW_indices(spectra, wave_grid)
-        sims.append(sim_ids[sim])
-        TiO.append(TiO_flux_ratio)
-        fe.append(fe_index)
-        na.append(na_index)
-        ca1.append(ca1_index)
-        ca2.append(ca2_index)
-        ca3.append(ca3_index)
-
+    TiO, fe, na, ca1, ca2, ca3 = EW_indices(spectra, wave_grid)
     out_folder = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Old_galaxies_EW_indices.txt"
     header = "sim id  FeI0.50  NaII0.82 Doublet   CaII0.86 Triplet 1  CaII0.86 Triplet 2  CaII0.86 Triplet 3  TiO0.89"
-    np.savetxt(out_folder, np.column_stack([sims, fe, na, ca1, ca2, ca3, TiO]), fmt="%s", header=header)
+    np.savetxt(out_folder, np.column_stack([sim_ids, fe, na, ca1, ca2, ca3, TiO]), fmt="%s", header=header)
 
 with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/young_stage_0_sims.h5', 'r') as f:
     sim_ids = f["sim_id"].asstr()[()]
@@ -216,24 +199,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
 
         return TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index
 
-    sims = []
-    TiO = []
-    na = []
-    fe = []
-    ca1 = []
-    ca2 = []
-    ca3 = []
-
-    for sim in range(len(sim_ids)):
-        TiO_flux_ratio, fe_index, na_index, ca1_index, ca2_index, ca3_index = EW_indices(spectra, wave_grid)
-        sims.append(sim_ids[sim])
-        TiO.append(TiO_flux_ratio)
-        fe.append(fe_index)
-        na.append(na_index)
-        ca1.append(ca1_index)
-        ca2.append(ca2_index)
-        ca3.append(ca3_index)
-
+    TiO, fe, na, ca1, ca2, ca3 = EW_indices(spectra, wave_grid)
     out_folder = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Young_galaxies_EW_indices.txt"
     header = "sim id  FeI0.50  NaII0.82 Doublet   CaII0.86 Triplet 1  CaII0.86 Triplet 2  CaII0.86 Triplet 3  TiO0.89"
-    np.savetxt(out_folder, np.column_stack([sims, fe, na, ca1, ca2, ca3, TiO]), fmt="%s", header=header)
+    np.savetxt(out_folder, np.column_stack([sim_ids, fe, na, ca1, ca2, ca3, TiO]), fmt="%s", header=header)
