@@ -1,3 +1,16 @@
+"""
+===================================================================================================================================================================================
+stage0_diagnostics.py
+
+Dependencies:
+  numpy
+  h5py
+
+Output:
+  Generate 100 spectrum's with representative old galaxy properties and save the spectra and corresponding stellar population properties and metadata in an HDF5 file.
+===================================================================================================================================================================================
+"""
+
 import fsps
 import h5py
 import matplotlib.pyplot as plt

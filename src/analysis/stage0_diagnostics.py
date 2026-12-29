@@ -1,5 +1,17 @@
+"""
+===================================================================================================================================================================================
+stage0_diagnostics.py
+
+Dependencies:
+  numpy
+  h5py
+
+Output:
+  EW strengths of select IMF sensitive features in all synthetic spectra from stage 0 old and young populations.
+===================================================================================================================================================================================
+"""
+
 import h5py
-import matplotlib.pyplot as plt
 import numpy as np
 
 with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 0/old_stage_0_sims.h5', 'r') as f:

@@ -1,3 +1,16 @@
+"""
+===================================================================================================================================================================================
+stage0_diagnostics.py
+
+Dependencies:
+  numpy
+  h5py
+
+Output:
+  lsf_arr contains a median LSF value for each bin on the log-spaced wavelength grid to smooth synthetic spectra with empirical line-spread-function values.
+===================================================================================================================================================================================
+"""
+
 from astropy.io import fits
 import numpy as np
 import glob
