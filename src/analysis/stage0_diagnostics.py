@@ -51,6 +51,7 @@ with h5py.File('/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Sta
         na_index = np.trapezoid(1 - na_f / cont, na_w, axis=1) # 1 EW per spectrum in angstroms
 
         # CaII0.86
+        # Each of the three absorption feature EWs calculated seperately
         ca1_bluelow, ca1_bluehigh = 8474, 8484
         ca1_redlow, ca1_redhigh = 8563, 8577
         ca1_ftlow, ca1_fthigh = 8484, 8513
