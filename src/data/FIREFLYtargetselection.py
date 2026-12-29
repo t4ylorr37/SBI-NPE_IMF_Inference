@@ -1,3 +1,17 @@
+"""
+===================================================================================================================================================================================
+FIREFLYtargetselection.py
+
+Dependencies:
+  numpy
+  astropy
+  pathlib
+
+Output:
+  A text file containing the initial sample of MaNGA target galaxies before data quality cuts
+===================================================================================================================================================================================
+"""
+
 import astropy
 import numpy as np
 from astropy.io import fits
