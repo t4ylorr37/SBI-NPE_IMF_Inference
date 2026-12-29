@@ -1,3 +1,16 @@
+"""
+===================================================================================================================================================================================
+MANGA_findandsavefinalsample.py
+
+Dependencies:
+  numpy
+  astropy
+  pathlib
+
+Output:
+  A text file containing the index data for the final high-quality sample of MaNGA galaxy targets
+===================================================================================================================================================================================
+"""
 import astropy
 import numpy as np
 from astropy.io import fits
