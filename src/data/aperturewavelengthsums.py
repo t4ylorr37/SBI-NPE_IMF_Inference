@@ -1,3 +1,24 @@
+"""
+===================================================================================================================================================================================
+aperturewavelengthsums.py
+
+Dependencies:
+  numpy
+  astropy
+  h5py
+  os
+  glob
+  pandas
+  tqdm
+  scipy
+  mangadap
+  dust_extinction
+
+Output:
+  An HDF5 file containing the spectra, uncertainty map, indentifiers, and FIREFLY parameter estimates for each empirical galaxy in the sample.
+===================================================================================================================================================================================
+"""
+
 from astropy.io import fits
 import numpy as np
 import h5py
@@ -10,7 +31,6 @@ import astropy.units as u
 from astropy.constants import L_sun
 from astropy.wcs import WCS
 from astropy.coordinates import SkyCoord
-import matplotlib.pyplot as plt
 from scipy.ndimage import median_filter
 from mangadap.util.covariance import Covariance
 from dust_extinction.parameter_averages import O94
@@ -29,6 +49,7 @@ error_log = []
 
 def integrated_spectrum(path):
     with fits.open(path) as hdul:
+        
         # Reading in and re-ordering FLUX, IVAR, and MASK arrays from (wavelength, y, x) to (x, y, wavelength)
         flux = np.transpose(hdul["FLUX"].data, axes=(2, 1, 0))
         ivar = np.transpose(hdul["IVAR"].data, axes=(2, 1, 0))
