@@ -1,0 +1,132 @@
+"""
+===================================================================================================================================================================================
+stage_1_training.py
+
+Dependencies:
+  fsps
+  h5py
+  pandas
+  os
+  sys
+
+Output:
+  One HDF5 file containing the stage training spectra and corresponding population parameters and metadata.
+===================================================================================================================================================================================
+"""
+
+import fsps
+import h5py
+import numpy as np
+import pandas as pd
+import os
+import sys
+
+from concurrent.futures import ProcessPoolExecutor
+
+out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 1/Training/stage_1_training_sims_TEST.h5"
+param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2']
+n_spec = 22
+
+n_workers = 22
+sp = None
+
+bins = 4460
+wave_min, wave_max = 3600.0, 9500.0
+wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
+
+logzsol = 0.0 # metallicity
+sigma_smooth = 180 # velocity dispersion
+tau = 1.0 # exponentially declining sfh timescale
+tage = 5 # age
+dust1 = 0.0 # young stellar light dust attenuation
+dust2 = 1.0 # old stellar light attenuation
+
+def init_workers():
+    global sp
+    sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
+                            add_stellar_remnants=True, nebemlineinspec=True, smooth_velocity=True)
+    sp.params["sigma_smooth"] = sigma_smooth
+    sp.params["smooth_lsf"] = False
+    sp.params["logzsol"] = logzsol
+    sp.params["imf2"] = 2.3
+    sp.params["gas_logz"] = logzsol
+    sp.params["sfh"] = 4
+    sp.params["sf_trunc"] = 10.0
+    sp.params["tau"] = tau
+    sp.params["tage"] = tage
+    sp.params["dust1"] = dust1
+    sp.params["dust2"] = dust2
+
+def generate_spectra(task):
+    n, imf1, imf3 = task
+
+    sp.params["imf1"] = imf1
+    sp.params["imf3"] = imf3
+
+    #sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), lsf_arr)
+
+    wave, spect = sp.get_spectrum(tage=tage, peraa=True)
+
+    target_mass = 2.068149837e10  # Solar masses
+    current_mass = sp.stellar_mass
+    mass_scaling = target_mass / current_mass
+    spect = spect * mass_scaling
+        
+    sim_id = f"stage_1_training_{n}"
+        
+    good_wave = (wave >= wave_min) & (wave <= wave_max)
+    wave = wave[good_wave]
+    spect = spect[good_wave]
+    spect = np.interp(wave_grid, wave, spect)
+
+    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2])
+
+    print(f"Generated spectrum number {n+1}/{n_spec}")
+
+    return spect, parameters, sim_id
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(seed=42)
+    tasks = [(n, rng.uniform(0.3, 3.5), rng.uniform(1.3, 3.5)) for n in range(n_spec)]
+    batch = 500
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
+    with h5py.File(out_path, "a") as f:
+
+        # metadata
+        f.attrs["number_spectra"] = n_spec
+        f.attrs["spectral_units"] = "Lsun/Angstrom"
+        f.attrs["wavelength_units"] = "Angstrom"
+        f.attrs["simulations_stage"] = "Stage_1_training"
+
+        if "spectra" not in f:
+            f.create_dataset("wave_grid", data=wave_grid)
+            f.create_dataset("spectra", shape=(0, bins), maxshape=(n_spec, bins), chunks=(50, bins), dtype="float32", compression="lzf")
+            f.create_dataset("theta", shape=(0, len(param_names)), maxshape=(n_spec, len(param_names)), chunks=(500, len(param_names)), compression="lzf", dtype="float64")
+            f.attrs["theta_names"] = np.array(param_names, dtype=h5py.string_dtype("utf-8"))
+            f.create_dataset("sim_id", shape=(0,), maxshape=(n_spec,), dtype=h5py.string_dtype("utf-8"))
+
+            f.attrs["n_done"] = 0
+            f.flush()
+
+        start = int(f.attrs["n_done"])
+        for name in ["spectra", "theta", "sim_id"]:
+            f[name].resize(start, axis=0)
+    print(f"Resuming from {start}/{n_spec}")
+
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor:
+        for i in range(start, n_spec, batch):
+            chunk = tasks[i:i+batch]
+            results = list(executor.map(generate_spectra, chunk, chunksize=20))
+            k = len(results)
+
+            with h5py.File(out_path, "a") as f:
+                for name, data in [("spectra", np.array([r[0] for r in results], dtype="float32")),
+                                    ("theta", np.array([r[1] for r in results])),
+                                    ("sim_id", np.array([r[2] for r in results], dtype=object))]:
+                    ds = f[name]
+                    ds.resize(ds.shape[0] + k, axis=0)
+                    ds[-k:] = data
+                f.attrs["n_done"] = i + k
+                f.flush()
