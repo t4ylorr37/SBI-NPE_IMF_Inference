@@ -118,7 +118,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor:
         for i in range(start, n_spec, batch):
             chunk = tasks[i:i+batch]
-            results = list(executor.map(generate_spectra, chunk, chunksize=20))
+            results = list(executor.map(generate_spectra, chunk, chunksize=1))
             k = len(results)
 
             with h5py.File(out_path, "a") as f:
