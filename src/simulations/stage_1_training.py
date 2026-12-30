@@ -23,7 +23,7 @@ import sys
 
 from concurrent.futures import ProcessPoolExecutor
 
-out_path = "/content/drive/MyDrive/SBI-NPE_IMF_Inference/Simulation data/Stage 1/Training/stage_1_training_sims_TEST.h5"
+out_path = "G:/My Drive/SBI-NPE_IMF_Inference/Simulation data/Stage 1/Training/stage_1_training_sims_TEST.h5"
 param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2']
 n_spec = 20
 
