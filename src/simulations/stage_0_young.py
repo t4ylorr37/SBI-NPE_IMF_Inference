@@ -22,7 +22,9 @@ import numpy as np
 import pandas as pd
 import os
 import sys
+
 sys.path.append("/content/SBI-NPE_IMF_Inference/src")
+
 #from data.extract_lsf import lsf_arr
 
 from concurrent.futures import ProcessPoolExecutor
