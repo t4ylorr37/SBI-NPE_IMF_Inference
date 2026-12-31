@@ -21,7 +21,9 @@ import os
 
 from concurrent.futures import ProcessPoolExecutor
 
-out_path = ("G:/My Drive/SBI-NPE_IMF_Inference/Simulation data/Stage 1/Training")
+out_path = os.path.expanduser("~/NPE-IMF/Simulation data/Stage 1/Training/stage_1_training.h5")
+os.makedirs(os.path.dirname(out_path), exist_ok=True)
+
 param_names = ['imf1', 'imf3', 'logzsol', 'sigma_smooth', 'tau', 'tage', 'dust1', 'dust2']
 n_spec = 9000
 
