@@ -29,32 +29,26 @@ n_spec = 9000
 
 n_workers = 22
 sp = None
-s_logzsol = None
-s_sigma_smooth = None
-s_tau = None
-s_tage = None
-s_dust1 = None
-s_dust2 = None
 
 bins = 4460
 wave_min, wave_max = 3600.0, 9500.0
 wave_grid = np.logspace(np.log10(wave_min), np.log10(wave_max), bins)
 
-old_logzsol = 1.9 # metallicity
-old_sigma_smooth = 180 # velocity dispersion
+old_logzsol = 0.28 # metallicity
+old_sigma_smooth = 30 # velocity dispersion
 old_tau = 1.0 # exponentially declining sfh timescale
 old_tage = 9.3 # age
 old_dust1 = 0.0 # young stellar light dust attenuation
 old_dust2 = 1.0 # old stellar light attenuation
 
-young_logzsol = 0.427 # metallicity
-young_sigma_smooth = 40 # velocity dispersion
+young_logzsol = -0.37 # metallicity
+young_sigma_smooth = 15 # velocity dispersion
 young_tau = 1.0 # exponentially declining sfh timescale
 young_tage = 2 # age
 young_dust1 = 1.0 # young stellar light dust attenuation
-young_dust2 = 0.0 # old stellar light attenuation
+young_dust2 = 0.3 # old stellar light attenuation
 
-def init_workers(start):
+def init_workers():
     global sp
     global s_logzsol, s_sigma_smooth, s_tau, s_tage, s_dust1, s_dust2
     sp = fsps.StellarPopulation(zcontinuous=1, add_neb_emission=True, add_neb_continuum=True, zred=0.0, imf_type=2, imf_upper_limit=300.0, imf_lower_limit=0.08, masscut=300,
@@ -64,46 +58,38 @@ def init_workers(start):
     sp.params["sfh"] = 4
     sp.params["sf_trunc"] = 10.0
 
-    if start < 4500:
-        sp.params["sigma_smooth"] = old_sigma_smooth
-        sp.params["logzsol"] = old_logzsol
-        sp.params["gas_logz"] = old_logzsol
-        sp.params["tau"] = old_tau
-        sp.params["tage"] = old_tage
-        sp.params["dust1"] = old_dust1
-        sp.params["dust2"] = old_dust2
-
-        s_logzsol = old_logzsol
-        s_sigma_smooth = old_sigma_smooth
-        s_tau = old_tau
-        s_tage = old_tage
-        s_dust1 = old_dust1
-        s_dust2 = old_dust2
-    else:
-        sp.params["sigma_smooth"] = young_sigma_smooth
-        sp.params["logzsol"] = young_logzsol
-        sp.params["gas_logz"] = young_logzsol
-        sp.params["tau"] = young_tau
-        sp.params["tage"] = young_tage
-        sp.params["dust1"] = young_dust1
-        sp.params["dust2"] = young_dust2
-
-        s_logzsol = young_logzsol
-        s_sigma_smooth = young_sigma_smooth
-        s_tau = young_tau
-        s_tage = young_tage
-        s_dust1 = young_dust1
-        s_dust2 = young_dust2
-
 def generate_spectra(task):
     n, imf1, imf3, mass = task
 
     sp.params["imf1"] = imf1
     sp.params["imf3"] = imf3
 
+    if n < 4500:
+        logzsol = old_logzsol
+        sigma_smooth = old_sigma_smooth
+        tau = old_tau
+        tage = old_tage
+        dust1 = old_dust1
+        dust2 = old_dust2
+    else:
+        logzsol = young_logzsol
+        sigma_smooth = young_sigma_smooth
+        tau = young_tau
+        tage = young_tage
+        dust1 = young_dust1
+        dust2 = young_dust2
+
+    sp.params["sigma_smooth"] = sigma_smooth
+    sp.params["logzsol"] = logzsol
+    sp.params["gas_logz"] = logzsol
+    sp.params["tau"] = tau
+    sp.params["tage"] = tage
+    sp.params["dust1"] = dust1
+    sp.params["dust2"] = dust2
+
     #sp.set_lsf(np.linspace(wave_min, wave_max, num=bins), lsf_arr)
 
-    wave, spect = sp.get_spectrum(tage=s_tage, peraa=True)
+    wave, spect = sp.get_spectrum(tage=tage, peraa=True)
 
     target_mass = mass  # Solar masses
     current_mass = sp.stellar_mass
@@ -117,7 +103,13 @@ def generate_spectra(task):
     spect = spect[good_wave]
     spect = np.interp(wave_grid, wave, spect)
 
-    parameters = ([imf1, imf3, s_logzsol, s_sigma_smooth, s_tau, s_tage, s_dust1, s_dust2])
+    if spect.shape != (bins,):
+        raise ValueError(f"Incorrect spectrum shape for simulation {n}: {spect.shape}")
+
+    if not np.all(np.isfinite(spect)):
+        raise ValueError(f"Non-finite values in spectrum {n}")
+
+    parameters = ([imf1, imf3, logzsol, sigma_smooth, tau, tage, dust1, dust2])
 
     print(f"Generated spectrum number {n+1}/{n_spec}")
 
@@ -127,8 +119,6 @@ if __name__ == "__main__":
     rng = np.random.default_rng(seed=42)
     tasks = [(n, rng.uniform(0.3, 3.5), rng.uniform(1.3, 3.5), rng.uniform(1.7e9, 4.7e11)) for n in range(n_spec)]
     batch = 500
-
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
 
     with h5py.File(out_path, "a") as f:
 
@@ -153,7 +143,7 @@ if __name__ == "__main__":
             f[name].resize(start, axis=0)
     print(f"Resuming from {start}/{n_spec}")
 
-    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers, initargs=(start,)) as executor:
+    with ProcessPoolExecutor(max_workers=n_workers, initializer=init_workers) as executor:
         for i in range(start, n_spec, batch):
             chunk = tasks[i:i+batch]
             results = list(executor.map(generate_spectra, chunk, chunksize=1))
